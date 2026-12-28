@@ -22,8 +22,7 @@ Légende: `A:` abstraite | `I:` interface | `E:` enum | `C:` classe | `<` hérit
 - C:Eolienne < SourceProduction: ventMin/Nominal/Max (dépend vent)
 - C:Hydrolienne < SourceProduction
 - C:Cogeneration < SourceProduction
-- C:BatterieDomestique < Stockage
-- C:BatterieCommunautaire < Stockage
+- C:Batterie < Stockage
 - C:VehiculeElectriqueV2G < Stockage ~Producteur,Consommateur,Pilotable
 - C:BornedeRecharge < SourceConsommation ~Pilotable
 - A/C:ApplianceProgrammable < SourceConsommation ~Pilotable (décale selon prix)
@@ -63,7 +62,7 @@ Légende: `A:` abstraite | `I:` interface | `E:` enum | `C:` classe | `<` hérit
 
 ## simulation
 - E:PasDeTemps: HEURE, JOUR
-- C:GestionnaireCommunaute: List<MembreCommunaute>, ZoneReseau, MarcheEnergie, PasDeTemps, histTransactions, histAlertes; simuler(), calculerTauxAutoconsommation(), calculerEconomies(membre), suggererMembre(EXCEDENT|DEFICIT) [critères: disponibilité + distance]
+- C:GestionnaireCommunaute: List<MembreCommunaute>, ZoneReseau, MarcheEnergie, PasDeTemps, histTransactions, histAlertes; simuler(), calculerTauxAutoconsommation(), calculerEconomies(membre), suggererMembre(EXCEDENT|DEFICIT), batteriesCommunautaires [critères: disponibilité + distance]
 - C:IndicateursPerformance: tauxAutoconsommationCollective, economiesParMembre, economiesCommunaute
 
 ## packages
