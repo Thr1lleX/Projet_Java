@@ -14,7 +14,7 @@ public class PrixFixeCommunautaire implements StrategieTarification {
     }
 
     @Override
-    public double calculerPrix(List<Offre> offres, List<Offre> demandes, LocalDateTime instant) {
+    public double calculerPrix(List<Offre> offres, List<Offre> demandes, Offre achat, LocalDateTime instant) {
         return prixFixe;
     }
 }

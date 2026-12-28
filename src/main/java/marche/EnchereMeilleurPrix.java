@@ -1,17 +1,18 @@
 package marche;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
-/** Enchère : le meilleur enchérisseur (prix d'achat le plus élevé) fixe le prix. */
+/**
+ * Enchère au meilleur prix : chaque acheteur paie le prix qu'il a proposé.
+ * Le marché sert les acheteurs du plus offrant au moins offrant, donc l'énergie
+ * disponible va d'abord aux meilleures enchères.
+ */
 public class EnchereMeilleurPrix implements StrategieTarification {
 
+    /** @return prix limite de la demande servie (€/kWh) */
     @Override
-    public double calculerPrix(List<Offre> offres, List<Offre> demandes, LocalDateTime instant) {
-        return demandes.stream()
-                .max(Comparator.comparingDouble(Offre::getPrixLimite))
-                .orElseThrow(() -> new IllegalArgumentException("Aucune demande d'achat"))
-                .getPrixLimite();
+    public double calculerPrix(List<Offre> offres, List<Offre> demandes, Offre achat, LocalDateTime instant) {
+        return achat.getPrixLimite();
     }
 }

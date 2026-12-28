@@ -1,6 +1,6 @@
 package contrats;
 
-import exceptions.ContratExpireException;
+import exceptions.ContratInvalideException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,7 +20,7 @@ public class ContratCommunautaire extends Contrat {
 
     @Override
     public double calculerFacture(double quantiteKwh, LocalDateTime instant)
-            throws ContratExpireException {
+            throws ContratInvalideException {
         verifierValidite(instant.toLocalDate());
         verifierQuantite(quantiteKwh);
         return quantiteKwh * tarifPreferentiel;
