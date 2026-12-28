@@ -9,8 +9,9 @@ public interface StrategieTarification {
     /**
      * @param offres   offres de vente du carnet (non vide)
      * @param demandes demandes d'achat du carnet (non vide)
+     * @param achat    demande en train d'être servie, qui fait partie de {@code demandes}
      * @param instant  instant de la simulation
      * @return prix unitaire en €/kWh
      */
-    double calculerPrix(List<Offre> offres, List<Offre> demandes, LocalDateTime instant);
+    double calculerPrix(List<Offre> offres, List<Offre> demandes, Offre achat, LocalDateTime instant);
 }

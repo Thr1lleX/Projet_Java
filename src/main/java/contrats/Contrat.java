@@ -1,6 +1,6 @@
 package contrats;
 
-import exceptions.ContratExpireException;
+import exceptions.ContratInvalideException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,11 +37,14 @@ public abstract class Contrat {
     }
 
     /**
-     * Vérifie que le contrat est valide à la date donnée.
-     * @throws ContratExpireException si le contrat est expiré
+     * Vérifie que le contrat est valide à la date donnée. Le premier et le dernier jour
+     * font partie de la période de validité.
+     * @throws ContratInvalideException si le contrat n'a pas commencé ou s'il est expiré
      */
-    public void verifierValidite(LocalDate date) throws ContratExpireException {
-        if (estExpire(date)) throw new ContratExpireException(id, dateFin);
+    public void verifierValidite(LocalDate date) throws ContratInvalideException {
+        if (date.isBefore(dateDebut) || estExpire(date)) {
+            throw new ContratInvalideException(id, date, dateDebut, dateFin);
+        }
     }
 
     /**
@@ -49,10 +52,10 @@ public abstract class Contrat {
      * @param quantiteKwh énergie facturée (>= 0)
      * @param instant     instant de la consommation
      * @return montant en euros
-     * @throws ContratExpireException si le contrat est expiré à cet instant
+     * @throws ContratInvalideException si le contrat n'est pas valide à cet instant
      */
     public abstract double calculerFacture(double quantiteKwh, LocalDateTime instant)
-            throws ContratExpireException;
+            throws ContratInvalideException;
 
     /** Contrôle commun : quantité positive. */
     protected void verifierQuantite(double quantiteKwh) {
