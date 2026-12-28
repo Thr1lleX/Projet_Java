@@ -98,6 +98,12 @@ public abstract class MembreCommunaute implements Negociable {
     }
 
     // ---- Negociable ----
+
+    /**
+     * Ajoute une offre aux offres actives du membre. Le membre ne connaît pas le marché :
+     * c'est le gestionnaire de communauté qui lit {@link #getOffresActives()} et dépose
+     * les offres dans le carnet.
+     */
     @Override
     public void proposerOffre(Offre offre) throws OffreInvalideException {
         if (offre == null || !offre.getMembreEmetteur().equals(this)) {
@@ -126,7 +132,10 @@ public abstract class MembreCommunaute implements Negociable {
         }
     }
 
-    public List<Offre> getOffresActives() { return Collections.unmodifiableList(offresActives); }
+    /** @return les offres proposées, ni retirées ni épuisées (liste non modifiable) */
+    public List<Offre> getOffresActives() {
+        return offresActives.stream().filter(offre -> !offre.estEpuisee()).toList();
+    }
 
     @Override
     public boolean equals(Object o) {

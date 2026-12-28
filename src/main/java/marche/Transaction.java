@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 public class Transaction {
 
     private final LocalDateTime horodatage;
-    private final double quantite;
+    private final double quantite;       // kWh livrés à l'acheteur
     private final double prix;           // €/kWh
     private final MembreCommunaute vendeur;
     private final MembreCommunaute acheteur;
@@ -60,4 +60,3 @@ public class Transaction {
         this.statut = nouveau;
     }
 }
-

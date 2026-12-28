@@ -1,25 +1,29 @@
 package exceptions;
 
 /**
- * Levée lorsqu'un flux d'énergie dépasse la capacité maximale de transit d'une
- * {@code ZoneReseau}. La transaction concernée passe alors au statut
- * {@code REJETEE_RESEAU} et une {@code AlerteReseau} est enregistrée.
+ * Levée lorsqu'un flux d'énergie dépasse la capacité encore disponible d'une
+ * {@code ZoneReseau} pendant un pas de temps. Une {@code AlerteReseau} est enregistrée.
+ * Le marché réduit alors l'échange à la capacité restante ou, s'il n'en reste plus,
+ * rejette la transaction ({@code REJETEE_RESEAU}).
  */
 public class DepassementCapaciteReseauException extends EnergieException {
 
     private final double flux;
-    private final double capaciteMax;
+    private final double capaciteDisponible;
 
     /**
-     * @param flux        flux demandé
-     * @param capaciteMax capacité maximale de transit de la zone
+     * @param flux               flux demandé (kWh)
+     * @param capaciteDisponible capacité encore libre pendant ce pas de temps (kWh)
      */
-    public DepassementCapaciteReseauException(double flux, double capaciteMax) {
-        super("Capacité réseau dépassée : flux=" + flux + ", capacité max=" + capaciteMax);
+    public DepassementCapaciteReseauException(double flux, double capaciteDisponible) {
+        super("Capacité réseau dépassée : flux=" + flux + ", capacité disponible=" + capaciteDisponible);
         this.flux = flux;
-        this.capaciteMax = capaciteMax;
+        this.capaciteDisponible = capaciteDisponible;
     }
 
+    /** @return flux demandé (kWh) */
     public double getFlux() { return flux; }
-    public double getCapaciteMax() { return capaciteMax; }
+    
+    /** @return capacité encore libre pendant ce pas de temps (kWh) */
+    public double getCapaciteDisponible() { return capaciteDisponible; }
 }
