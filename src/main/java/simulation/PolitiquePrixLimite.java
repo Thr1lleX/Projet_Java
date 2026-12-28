@@ -1,6 +1,6 @@
 package simulation;
 
-import exceptions.ContratExpireException;
+import exceptions.ContratInvalideException;
 import membres.MembreCommunaute;
 
 import java.time.LocalDateTime;
@@ -11,8 +11,8 @@ public interface PolitiquePrixLimite {
 
     /**
      * Calcule le prix limite applicable au membre à l'instant indiqué.
-     * @throws ContratExpireException si le contrat du membre n'est plus valide
+     * @throws ContratInvalideException si le contrat du membre n'est plus valide
      */
     double calculerPrixLimite(MembreCommunaute membre, LocalDateTime instant)
-            throws ContratExpireException;
+            throws ContratInvalideException;
 }

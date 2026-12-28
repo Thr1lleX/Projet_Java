@@ -1,6 +1,6 @@
 package simulation;
 
-import exceptions.ContratExpireException;
+import exceptions.ContratInvalideException;
 import exceptions.OffreInvalideException;
 import marche.MarcheEnergie;
 import marche.Offre;
@@ -58,10 +58,10 @@ public final class EtapeMarche {
                 }
                 TypeOffre type = solde > 0 ? TypeOffre.VENTE : TypeOffre.ACHAT;
                 Offre offre = new Offre(entree.getKey(), type, Math.abs(solde), prixLimite);
-                marche.soumettreOffre(offre);
+                marche.soumettreOffre(offre, bilan.getInstant());
                 offresCreees.put(entree.getKey(), offre);
                 quantitesInitiales.put(entree.getKey(), Math.abs(solde));
-            } catch (ContratExpireException e) {
+            } catch (ContratInvalideException e) {
                 contratsExpires.add(entree.getKey());
             } catch (OffreInvalideException e) {
                 throw new IllegalStateException("Le bilan a produit une offre invalide", e);
