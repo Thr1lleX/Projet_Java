@@ -1,0 +1,4 @@
+# Le script Unix du Maven Wrapper doit garder des fins de ligne LF,
+# le script Windows des fins de ligne CRLF.
+mvnw      text eol=lf
+*.cmd     text eol=crlf
