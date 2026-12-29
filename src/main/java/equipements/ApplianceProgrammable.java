@@ -71,6 +71,15 @@ public abstract class ApplianceProgrammable extends SourceConsommation implement
         return instantProgramme;
     }
 
+    /**
+     * Heure de démarrage au plus tard du cycle en attente.
+     *
+     * @return heure limite de démarrage, ou {@code null} si aucun cycle n'est programmé
+     */
+    public LocalDateTime getHeureLimite() {
+        return heureLimite;
+    }
+
     /** Met l'appareil en fonctionnement immédiatement. */
     @Override
     public void activer() {
