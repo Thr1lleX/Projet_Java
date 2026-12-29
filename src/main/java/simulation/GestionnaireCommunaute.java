@@ -2,11 +2,13 @@
 package simulation;
 
 import membres.MembreCommunaute;
+import equipements.ApplianceProgrammable;
 import equipements.Batterie;
 import equipements.SourceConsommation;
 import equipements.SourceProduction;
 import equipements.VehiculeElectriqueV2G;
 import reseau.ZoneReseau;
+import exceptions.ContratInvalideException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,8 +28,8 @@ import reseau.ProfilMeteo;
  * Déroulement d'une heure :
  * <ol>
  *   <li>mise à jour de la météo ;</li>
- *   <li>pour chaque membre : consommation, production, puis voitures et batteries
- *       domestiques ;</li>
+ *   <li>pour chaque membre : production, décalage des appareils programmables,
+ *       consommation, puis voitures et batteries domestiques ;</li>
  *   <li>batteries communautaires, sur le solde global de la communauté ;</li>
  *   <li>marché, à partir de ce qui reste à chaque membre ;</li>
  *   <li>enregistrement des historiques et avancement de l'horloge.</li>
@@ -37,16 +39,25 @@ import reseau.ProfilMeteo;
  */
 public class GestionnaireCommunaute {
 
+    /** Évolution de la météo, appliquée au début de chaque heure. */
     private final ProfilMeteo profilMeteo;
+    /** Membres de la communauté, dans l'ordre d'ajout. */
     private final List<MembreCommunaute> membres = new ArrayList<>();
+    /** Batteries partagées par toute la communauté. */
     private final List<Batterie> batteriesCommunautaires = new ArrayList<>();
+    /** Résultats du marché, un par heure simulée. */
     private final List<ResultatMarcheHoraire> histResultats = new ArrayList<>();
 
+    /** Zone réseau de la communauté. */
     private final ZoneReseau zoneReseau;
+    /** Étape de marché exécutée chaque heure. */
     private final EtapeMarche etapeMarche;
+    /** Durée simulée par un appel à {@link #simuler()}. */
     private final PasDeTemps pas;
+    /** Début de la prochaine heure à simuler. */
     private LocalDateTime instantCourant;
 
+    /** Bilans énergétiques, un par heure simulée. */
     private final List<BilanHoraire> histBilans = new ArrayList<>();
 
     /**
@@ -134,37 +145,42 @@ public class GestionnaireCommunaute {
         batteriesCommunautaires.add(batterie);
     }
 
+    /** {@return les membres, dans l'ordre d'ajout (non modifiable)} */
     public List<MembreCommunaute> getMembres() {
         return Collections.unmodifiableList(membres);
     }
 
+    /** {@return les batteries communautaires (non modifiable)} */
     public List<Batterie> getBatteriesCommunautaires() {
         return Collections.unmodifiableList(batteriesCommunautaires);
     }
 
-    /** @return les résultats du marché, un par heure simulée, dans l'ordre (non modifiable) */
+    /** {@return les résultats du marché, un par heure simulée, dans l'ordre (non modifiable)} */
     public List<ResultatMarcheHoraire> getHistResultats() {
         return Collections.unmodifiableList(histResultats);
     }
 
+    /** {@return la zone réseau de la communauté} */
     public ZoneReseau getZoneReseau() {
         return zoneReseau;
     }
 
+    /** {@return l'étape de marché exécutée chaque heure} */
     public EtapeMarche getEtapeMarche() {
         return etapeMarche;
     }
 
+    /** {@return la durée simulée par un appel à {@link #simuler()}} */
     public PasDeTemps getPas() {
         return pas;
     }
 
-    /** @return l'instant de la prochaine heure à simuler */
+    /** {@return l'instant de la prochaine heure à simuler} */
     public LocalDateTime getInstantCourant() {
         return instantCourant;
     }
 
-    /** @return les bilans énergétiques, un par heure simulée, dans l'ordre (non modifiable) */
+    /** {@return les bilans énergétiques, un par heure simulée, dans l'ordre (non modifiable)} */
     public List<BilanHoraire> getHistBilans() {
         return Collections.unmodifiableList(histBilans);
     }
@@ -301,6 +317,45 @@ public class GestionnaireCommunaute {
     }
 
     /**
+     * Reporte les appareils sur le point de démarrer vers l'heure la moins chère de leur
+     * fenêtre, selon le contrat du membre. Un appareil démarre comme prévu si la
+     * production du membre suffit à l'alimenter, si aucun créneau n'est strictement moins
+     * cher, ou si le contrat n'est pas valide sur toute la fenêtre.
+     * <p>
+     * <b>Approximations :</b> seul le prix de l'heure de démarrage est comparé, et la
+     * consommation des autres appareils n'est pas déduite de la production.
+     */
+    private void decalerAppareils(MembreCommunaute membre, double production) {
+        for (ApplianceProgrammable appareil : membre.getEquipementsParType(ApplianceProgrammable.class)) {
+
+            LocalDateTime debut = appareil.getInstantProgramme();
+            LocalDateTime limite = appareil.getHeureLimite();
+
+            if (debut == null || limite == null || debut.isAfter(getInstantCourant())
+                    || production >= appareil.getPuissanceConsommee()) {
+                continue;
+            }
+            try {
+                double prixCourant = membre.getContrat().calculerFacture(1.0, instantCourant);
+                double meilleurPrix = prixCourant;
+                LocalDateTime meilleurCreneau = null;
+
+                for (LocalDateTime creneau = instantCourant.plusHours(1); !creneau.isAfter(limite);
+                        creneau = creneau.plusHours(1)) {
+                    double prix = membre.getContrat().calculerFacture(1.0, creneau);
+                    if (prix < meilleurPrix) {
+                        meilleurPrix = prix;
+                        meilleurCreneau = creneau;
+                    }
+                }
+                appareil.decalerSelonPrix(prixCourant, meilleurPrix, meilleurCreneau);
+            } catch (ContratInvalideException e) {
+                // Contrat invalide sur la fenêtre : l'appareil démarre comme prévu.
+            }
+        }
+    }
+
+    /**
      * Simule une heure complète, dans l'ordre décrit en tête de classe.
      */
     private void simulerHeure() {
@@ -309,8 +364,9 @@ public class GestionnaireCommunaute {
         Map<MembreCommunaute, BilanMembre> bilans = new LinkedHashMap<>();
 
         for (MembreCommunaute membre : membres) {
-            double consommation = calculerConsommation(membre);
             double production = calculerProduction(membre);
+            decalerAppareils(membre, production);
+            double consommation = calculerConsommation(membre);
 
             // Historique du membre : consommation en premier.
             membre.ajouterHistorique(instantCourant, consommation, production);

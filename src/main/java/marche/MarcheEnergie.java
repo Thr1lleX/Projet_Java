@@ -26,21 +26,37 @@ import java.util.List;
  */
 public class MarcheEnergie {
 
+    /** Offres de vente du carnet. */
     private final List<Offre> offresVente = new ArrayList<>();
+    /** Demandes d'achat du carnet. */
     private final List<Offre> demandesAchat = new ArrayList<>();
+    /** Toutes les transactions créées, tous statuts confondus, dans l'ordre. */
     private final List<Transaction> transactions = new ArrayList<>();
+    /** Stratégie de tarification courante. */
     private StrategieTarification strategie;
 
+    /**
+     * Crée un marché dont le carnet est vide.
+     *
+     * @param strategie stratégie de tarification initiale
+     * @throws IllegalArgumentException si la stratégie est nulle
+     */
     public MarcheEnergie(StrategieTarification strategie) {
         changerStrategie(strategie);
     }
 
-    /** Change la stratégie de tarification courante. */
+    /**
+     * Change la stratégie de tarification courante.
+     *
+     * @param strategie nouvelle stratégie
+     * @throws IllegalArgumentException si la stratégie est nulle
+     */
     public void changerStrategie(StrategieTarification strategie) {
         if (strategie == null) throw new IllegalArgumentException("Stratégie obligatoire");
         this.strategie = strategie;
     }
 
+    /** {@return la stratégie de tarification courante} */
     public StrategieTarification getStrategie() { return strategie; }
 
     /**
@@ -61,12 +77,22 @@ public class MarcheEnergie {
         (offre.getType() == TypeOffre.VENTE ? offresVente : demandesAchat).add(offre);
     }
 
-    /** @return true si l'offre est dans le carnet, en vente ou en achat */
+    /**
+     * Indique si une offre est dans le carnet, en vente ou en achat.
+     *
+     * @param offre offre recherchée
+     * @return {@code true} si l'offre est dans le carnet
+     */
     public boolean contient(Offre offre) {
         return offresVente.contains(offre) || demandesAchat.contains(offre);
     }
 
-    /** Retire une offre du carnet ; @return true si elle y était. */
+    /**
+     * Retire une offre du carnet.
+     *
+     * @param offre offre à retirer
+     * @return {@code true} si l'offre était dans le carnet
+     */
     public boolean retirerOffre(Offre offre) {
         return offresVente.remove(offre) || demandesAchat.remove(offre);
     }
@@ -112,7 +138,7 @@ public class MarcheEnergie {
         return cycle;
     }
 
-    /** @return true si les deux offres sont ouvertes, de membres différents et de prix compatibles */
+    /** {@return true si les deux offres sont ouvertes, de membres différents et de prix compatibles} */
     private boolean sontCompatibles(Offre vente, Offre achat) {
         return demandesAchat.contains(achat)
                 && !achat.estEpuisee()
@@ -121,6 +147,7 @@ public class MarcheEnergie {
                 && !vente.getMembreEmetteur().equals(achat.getMembreEmetteur());
     }
 
+    /** Distance entre le vendeur et l'acheteur, en km. */
     private static double distance(Offre vente, Offre achat) {
         return vente.getMembreEmetteur().getPosition()
                 .calculerDistance(achat.getMembreEmetteur().getPosition());
@@ -134,17 +161,17 @@ public class MarcheEnergie {
      */
     private record Echange(Offre vente, Offre achat, double prix, double partLivree) {
 
-        /** @return énergie à injecter pour servir au mieux l'acheteur (kWh) */
+        /** {@return énergie à injecter pour servir au mieux l'acheteur (kWh)} */
         double injectionSouhaitee() {
             return Math.min(vente.getQuantite(), achat.getQuantite() / partLivree);
         }
 
-        /** @return énergie reçue par l'acheteur pour une injection donnée (kWh) */
+        /** {@return énergie reçue par l'acheteur pour une injection donnée (kWh)} */
         double livraison(double injection) {
             return Math.min(achat.getQuantite(), injection * partLivree);
         }
 
-        /** @return transaction PROPOSEE portant sur l'énergie livrée */
+        /** {@return transaction PROPOSEE portant sur l'énergie livrée} */
         Transaction proposer(double injection, LocalDateTime instant) {
             return new Transaction(instant, livraison(injection), prix,
                     vente.getMembreEmetteur(), achat.getMembreEmetteur());
@@ -193,7 +220,7 @@ public class MarcheEnergie {
         }
     }
 
-    /** @return injection demandée si elle passe, sinon la capacité restante de la zone (kWh) */
+    /** {@return injection demandée si elle passe, sinon la capacité restante de la zone (kWh)} */
     private static double reduireALaCapacite(double injection, ZoneReseau zone, LocalDateTime instant) {
         try {
             zone.verifierCapacite(injection, instant);
@@ -217,7 +244,12 @@ public class MarcheEnergie {
         }
     }
 
+    /** {@return les offres de vente du carnet (non modifiable)} */
     public List<Offre> getOffresVente() { return Collections.unmodifiableList(offresVente); }
+
+    /** {@return les demandes d'achat du carnet (non modifiable)} */
     public List<Offre> getDemandesAchat() { return Collections.unmodifiableList(demandesAchat); }
+
+    /** {@return toutes les transactions créées, dans l'ordre (non modifiable)} */
     public List<Transaction> getTransactions() { return Collections.unmodifiableList(transactions); }
 }

@@ -7,6 +7,11 @@ package exceptions;
  */
 public class OffreInvalideException extends EnergieException {
 
+    /**
+     * Crée l'exception.
+     *
+     * @param message règle qui n'est pas respectée
+     */
     public OffreInvalideException(String message) {
         super(message);
     }

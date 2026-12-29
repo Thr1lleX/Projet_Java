@@ -13,13 +13,23 @@ import reseau.ZoneReseau;
  */
 public class Offre {
 
+    /** Membre qui a émis l'offre. */
     private final MembreCommunaute membreEmetteur;
+    /** Sens de l'offre : vente ou achat. */
     private final TypeOffre type;
-    private double quantite;          // kWh restants
-    private final double prixLimite;  // prix min (VENTE) ou max (ACHAT) en €/kWh livré
+    /** Quantité restante, en kWh. */
+    private double quantite;
+    /** Prix minimal d'une vente ou maximal d'un achat, en €/kWh livré. */
+    private final double prixLimite;
 
     /**
-     * @throws OffreInvalideException si l'émetteur/type est nul, la quantité est nulle ou négative, ou le prix négatif
+     * Crée une offre.
+     *
+     * @param membreEmetteur membre qui émet l'offre
+     * @param type           vente ou achat
+     * @param quantite       quantité en kWh, strictement positive
+     * @param prixLimite     prix minimal (vente) ou maximal (achat) en €/kWh livré, positif ou nul
+     * @throws OffreInvalideException si un paramètre est absent ou hors limites
      */
     public Offre(MembreCommunaute membreEmetteur, TypeOffre type, double quantite, double prixLimite)
             throws OffreInvalideException {
@@ -33,16 +43,25 @@ public class Offre {
         this.prixLimite = prixLimite;
     }
 
+    /** {@return le membre qui a émis l'offre} */
     public MembreCommunaute getMembreEmetteur() { return membreEmetteur; }
+
+    /** {@return le sens de l'offre} */
     public TypeOffre getType() { return type; }
+
+    /** {@return la quantité restante, en kWh} */
     public double getQuantite() { return quantite; }
+
+    /** {@return le prix limite, en €/kWh livré} */
     public double getPrixLimite() { return prixLimite; }
 
-    /** @return true s'il ne reste plus rien à échanger, aux arrondis de calcul près */
+    /** {@return true s'il ne reste plus rien à échanger, aux arrondis de calcul près} */
     public boolean estEpuisee() { return quantite <= ZoneReseau.TOLERANCE_KWH; }
 
     /**
      * Consomme une partie de l'offre.
+     *
+     * @param qte quantité à retirer, en kWh
      * @throws OffreInvalideException si qte est nulle, négative ou supérieure à la quantité restante
      */
     public void reduireQuantite(double qte) throws OffreInvalideException {

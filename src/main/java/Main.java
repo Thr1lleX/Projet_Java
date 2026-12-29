@@ -5,6 +5,7 @@
  */
 public final class Main {
 
+    /** Classe non instanciable. */
     private Main() {
     }
 

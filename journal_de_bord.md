@@ -1,11 +1,10 @@
 # Journal de bord : AGORA-ÉNERGIE
 
-> **Document personnel. Ne pas commiter.**
-> Il est exclu de git localement par `.git/info/exclude` : il n'apparaît pas dans `git status` et ne peut pas être ajouté par erreur avec `git add -A`.
+> **Document partagé sur git avec l'équipe** (décision du 28/12). Il était personnel jusque-là.
 > Il sert à deux choses : nourrir le rapport (réflexions, choix, rebondissements) et transférer le contexte à une nouvelle discussion avec une IA.
 > **Qui a décidé quoi** : les décisions, erreurs et contributions des parties A, B et C du Sprint 1 sont attribuées à **Rail-âne**. Si le journal est partagé puis complété à plusieurs, chaque membre ajoute ses propres décisions sous son nom, pour que le rapport et la soutenance reflètent qui a fait quoi.
 >
-> Dernière mise à jour : 27/12/2026, après le commit de la partie C (`a453ceb`) et la comparaison du code avec le sujet (section 1.8).
+> Dernière mise à jour : 29/12/2026, après la partie énergie de la simulation (Sprint 2). Pour le rapport, commencer par la section 8, « Ce qui est nouveau depuis le 27/12 ».
 
 ## Sommaire
 1. [Transfert de contexte](#1-transfert-de-contexte)
@@ -42,21 +41,23 @@
 - **Java 27** (choix du groupe : Oracle OpenJDK 27). Java 27 n'est pas une version LTS, mais il est maintenu jusqu'à Java 28 (mars 2027).
 - **Maven** avec le Maven Wrapper (`mvnw` et `mvnw.cmd`, Maven 3.9.16). Versions : JUnit 5.11.4, JaCoCo 0.8.16 (première version qui gère officiellement Java 27), JavaFX 27.0.1, maven-compiler 3.16.0, surefire 3.7.0.
 - **Les commandes** : `mvnw.cmd verify` (compilation, tests et rapport JaCoCo dans `target/site/jacoco/`), `mvnw.cmd exec:java` (console), `mvnw.cmd javafx:run` (interface graphique).
-- **La machine de Rail-âne** n'a qu'un Java 8. **Rail-âne doit installer un JDK 27.** En attendant, Claude vérifie avec un JDK 27 portable placé dans son dossier temporaire.
+- **La machine de Rail-âne** a un JDK 27 (`C:\Program Files\Java\jdk-27.0.1.1`, `JAVA_HOME` correct). Le `java` du PATH reste en version 8 : passer par `mvnw.cmd`.
 - **Les fausses erreurs de l'IDE** (« import reseau cannot be resolved ») : l'extension Java n'a pas importé le projet Maven. Solution : *Java: Clean Java Language Server Workspace*. Maven, lui, compile sans problème.
 - **Les fichiers non enregistrés** : Rail-âne oublie souvent d'enregistrer. Activer *File → Auto Save*.
 - **Les fins de ligne** : les fichiers sont en CRLF. `.gitattributes` force LF pour `mvnw` et CRLF pour `*.cmd`.
 - **Les paquets** sont en minuscules : `contrats`, `equipements`, `exceptions`, `interfaces`, `marche`, `membres`, `reseau`, `simulation`. `Main` est dans le paquet par défaut.
 
 ### 1.3 Les branches (stratégie : une branche par partie, empilées sur le Sprint 0)
-| Branche | Commit | Contenu | État |
-|---|---|---|---|
-| `main` | `2caf7e5` | Code d'origine, importé en un seul envoi | Inchangée |
-| `sprint0-fondations` | `36e76d8` | Maven, paquets en minuscules, Java 27 | Poussée, PR vers `main` à ouvrir ou à fusionner |
-| `sprint1-production` | `dd583b1` | Production et 33 tests | Poussée, PR à ouvrir |
-| `sprint1-stockage` | `ce8948b` | Stockage, Batterie, V2G et 34 tests | Poussée, PR à ouvrir |
-| `sprint1-consommation` | `a453ceb` | Consommation et 47 tests | Poussée, PR à ouvrir |
+| Branche | Contenu | État au 29/12 |
+|---|---|---|
+| `main` | Tout ce qui est fusionné | PR #1 à #9 fusionnées |
+| `sprint0-fondations`, `sprint1-production`, `sprint1-stockage`, `sprint1-consommation` | Sprints 0 et 1 (Rail-âne) | Fusionnées le 28/12 |
+| `RaphPrt-sprint1-reseau-marche`, `RaphPrt-marche-reseau-2` | Marché, réseau, contrats et leurs tests (RaphPrt) | Fusionnées le 28/12 |
+| `mateo-simulation` | Étape de marché et bilans (Mat-rgb66) | Fusionnée le 28/12 |
+| `sprint2-contrat` | Boucle horaire, stockages, V2G, batterie communautaire, météo (Rail-âne) | Fusionnée le 29/12 (PR #9) |
+| `sprint2-appareils` | Appareils programmables, scénario, Javadoc du projet, suppression de la borne (Rail-âne) | En cours |
 
+*Les points suivants décrivent la méthode suivie pendant le Sprint 1.*
 - Une PR doit viser `sprint0-fondations` tant que celle-ci n'est pas fusionnée. GitHub la redirige vers `main` à la suppression de la branche.
 - Éviter le *squash and merge* du Sprint 0. Sinon, il faut faire `git rebase --onto origin/main sprint0-fondations <branche>`.
 - Le premier commit du Sprint 0 (`91b2a70`) a été remplacé par un force-push (`--force-with-lease`). GitHub garde une trace des commits orphelins (chronologie de la PR, lien direct) : c'est normal et impossible à effacer soi-même.
@@ -76,30 +77,32 @@
 - **Sprint 0** : passage à Maven et au wrapper, structure `src/main/java` et `src/test/java`, paquets en minuscules, Java 27, README avec les commandes, `.gitignore` (`target/`), `.gitattributes`.
 - **Sprint 1 A (production)** : `SourceProduction` (méthode template), `PanneauSolaire`, `Eolienne`, `Hydrolienne`, `Cogeneration` (pilotable). Javadoc, 33 tests, 100 % des branches.
 - **Sprint 1 B (stockage)** : `Stockage` (rendement, puissance max, cycles équivalents, usure), `Batterie` (remplace les deux anciennes classes), `VehiculeElectriqueV2G` (réserve, heure de départ, `besoinReserve()`). Javadoc, 34 tests, 100 % des branches.
-- **Sprint 1 C (consommation)** : `SourceConsommation` (méthode template), `ApplianceProgrammable` (programmation de cycle, heure limite, décalage selon le prix), `PompeAChaleur`, `LaveLinge`, `ChauffeEau`. Javadoc, 47 tests, 100 % des branches. `BornedeRecharge` est passée sous `Equipement` (logique à venir).
+- **Sprint 1 C (consommation)** : `SourceConsommation` (méthode template), `ApplianceProgrammable` (programmation de cycle, heure limite, décalage selon le prix), `PompeAChaleur`, `LaveLinge`, `ChauffeEau`. Javadoc, 47 tests, 100 % des branches.
+- **Sprint 1 D (réseau, marché, contrats)**, par RaphPrt : pertes, capacité par pas de temps, réduction d'un échange trop grand, alertes, tests.
+- **Sprint 2, partie énergie** : `GestionnaireCommunaute` (boucle horaire, historiques, batteries, V2G, batterie communautaire, appareils programmables), `ProfilMeteo` et `MeteoJournaliere`, contrôle de cohérence de `BilanHoraire`, `ScenarioDemonstration`.
+- **Sprint 2, partie marché**, par Mat-rgb66 : `EtapeMarche`, `BilanMembre`, `ResultatMarcheHoraire`, `PolitiquePrixLimite`.
+- **Javadoc de tout le projet**, et suppression de `BornedeRecharge` (section 3.15).
 
 ### 1.6 Ce qui reste à faire
-**Immédiat**
-- Supprimer l'`import ... Disabled;` inutile dans `VehiculeElectriqueV2GTest` (branche stockage).
-- Ouvrir les 3 PR du Sprint 1 (production, stockage, consommation).
-- Installer le JDK 27.
+*Liste au 29/12.*
 
-**Sprint 1**
-- **D, réseau et tests de l'existant** (environ 5 à 7 h, non attribué) :
-  - meilleur modèle de pertes dans `ZoneReseau.calculerPertes` ;
-  - instant de simulation au lieu de `LocalDateTime.now()` dans les alertes ;
-  - tests du marché, des contrats et des membres (environ 600 lignes sans tests) ;
-  - **les écarts avec le sujet relevés en 1.8** : types d'alertes manquants, renégociation d'une surcharge, et vérification que `ContratExpireException` est bien levée dans le parcours d'une transaction.
-- **`BornedeRecharge`** (après la fusion des branches stockage et consommation) : `puissanceMax` (à valider > 0), attribut `vehicule` qui peut être `null`, `brancher(v)` qui appelle `v.activer()`, `debrancher()`, puissance de charge réelle = `min(borne, véhicule)`.
-- **Après les fusions** : regrouper `DUREE_REFERENCE_H`, aujourd'hui dupliquée dans `SourceProduction`, `Stockage` et `SourceConsommation`, dans `Equipement` (DRY).
+**Sprint 2, à finir**
+- `IndicateursPerformance` (autoconsommation collective, économies par membre et pour la communauté) et suggestion de membre : binôme (Mat-rgb66).
+- Interface console, dont les **offres passées à la main** : à cadrer avec le binôme, car `EtapeMarche` ne dépose que les offres issues des bilans.
+- Alerte `PANNE_EQUIPEMENT` : le type existe, mais rien ne la déclenche.
+- Résidu du vendeur dans `EtapeMarche` : l'énergie livrée est soustraite au lieu de l'énergie injectée, donc l'excédent non vendu est surestimé dès qu'il y a des pertes.
+- Regrouper `DUREE_REFERENCE_H`, dupliquée dans `SourceProduction`, `Stockage` et `SourceConsommation` (DRY).
+- `ContratExpireException` n'est plus utilisée (remplacée par `ContratInvalideException`) : à supprimer si l'équipe est d'accord.
 
-**Sprint 2 (20 à 28 h)** : `GestionnaireCommunaute` (boucle des pas de temps, enchaînement production, consommation, stockage et marché, historiques ; c'est le gros point de conception : qui passe les offres ?), `IndicateursPerformance`, `suggererMembre`, interface console et scénario de démonstration, tests d'intégration.
+**Décisions d'équipe en attente**
+- **Un échange plus grand que la capacité : le refuser ou le réduire ?** Le marché le réduit. Un test d'`EtapeMarcheTest` attend encore un refus : c'est le seul test en échec.
+- **La batterie communautaire** prend et rend l'énergie gratuitement : le garder ou rémunérer les membres ?
 
 **Sprint 3 (25 à 39 h)** : interface JavaFX (réseau, carnet d'ordres, alertes), bilinguisme avec `ResourceBundle`, couverture ≥ 90 % sur tout le projet, Javadoc du reste, SonarQube ou Codacy.
 
 **Sprint 4 (15 à 23 h)** : rapport, diagrammes de classes et de composants, journal des prompts, métacognition, PPTX, répétition.
 
-**Estimation globale au 26/12** : 75 à 110 h restantes. C'est tenable à 4 (3 à 4 h par jour chacun), tendu à 2, impossible seul. **Il faut faire avancer les autres membres.**
+**Estimation globale faite le 26/12** : 75 à 110 h à ce moment-là, tenable à 4 (3 à 4 h par jour chacun).
 
 ### 1.7 Ce qu'il faut transmettre à l'équipe (contrats d'interface)
 1. `produireEnergie`, `consommerEnergie`, `stocker` et `destocker` représentent **une heure**. C'est **le gestionnaire qui multiplie par la durée du pas** ; pour un pas d'un jour, il boucle sur les 24 heures, sinon la météo reste figée.
@@ -112,17 +115,17 @@
 4. **Aucune dépendance de `equipements` vers `simulation`**, pour éviter une dépendance circulaire.
 5. `besoinEnergie()` ne modifie jamais l'état d'un appareil. Seuls `consommerEnergie` et `produireEnergie` le font.
 
-### 1.8 Ce que le code couvre du sujet (comparaison faite le 27/12)
+### 1.8 Ce que le code couvre du sujet (comparaison du 27/12, états mis à jour le 29/12)
 *Comparaison du PDF avec le squelette du Sprint 0 et les parties A, B et C.*
 
 **Couvert**
 | Exigence du sujet | État |
 |---|---|
 | `MembreCommunaute` (ID, position, contrat, solde, historiques, encapsulation, refus d'un solde sous un seuil), `ProsommateurResidentiel`, `ProsommateurProfessionnel` | ✅ Existait déjà |
-| Au moins 10 classes dans la hiérarchie des équipements | ✅ 16 à l'origine, 15 depuis la fusion des batteries |
+| Au moins 10 classes dans la hiérarchie des équipements | ✅ 14 : 16 à l'origine, moins la fusion des batteries et la borne supprimée |
 | 5 interfaces (`Producteur`, `Consommateur`, `Stockable`, `Negociable`, `Pilotable`) | ✅ `Negociable` est implémentée par `MembreCommunaute` |
 | La production et la consommation interrogent la `ZoneReseau` | ✅ Par `getFacteursEnvironnementaux()` |
-| `ZoneReseau` : capacité de transit, pertes selon la distance, conditions dynamiques, alertes de surcharge | ✅ En partie : pertes simplistes (`coefPertes × distance`), surcharge seulement |
+| `ZoneReseau` : capacité de transit, pertes selon la distance, conditions dynamiques, alertes de surcharge | ✅ Pertes proportionnelles à la distance, météo variable, capacité partagée par pas de temps |
 | `MarcheEnergie` : carnet d'ordres et appariement | ✅ L'exécution partielle est gérée (`min(vente, achat)`, le reste demeure) |
 | Tarification par le patron Stratégie (fixe, enchère, dynamique) | ✅ |
 | `Transaction` avec ses 5 statuts | ✅ `REJETEE_RESEAU` en cas de surcharge, `ANNULEE` si le solde est insuffisant |
@@ -133,27 +136,27 @@
 **Manquant** (c'est l'essentiel du travail restant)
 | Exigence du sujet | État |
 |---|---|
-| `GestionnaireCommunaute` : simulation dans le temps (pas d'une heure ou d'un jour) | ❌ Seuls les enums `PasDeTemps` et `TypeSuggestion` existent |
+| `GestionnaireCommunaute` : simulation dans le temps (pas d'une heure ou d'un jour) | ✅ Fait le 29/12 |
 | Indicateurs : taux d'autoconsommation collective, économies par membre et pour la communauté | ❌ `IndicateursPerformance` n'existe pas |
-| Historique des transactions et des alertes au niveau de la communauté | ❌ À faire dans le gestionnaire |
+| Historique des transactions et des alertes au niveau de la communauté | ✅ `getHistResultats()` : transactions, alertes et résidus de chaque heure |
 | Suggestion du membre le plus adapté pour absorber un excédent ou combler un déficit (disponibilité et distance) | ❌ Seul l'enum existe |
 | Interface console : créer membres et équipements, lancer des pas, passer des offres, consulter soldes et historiques | ❌ `Main` affiche seulement un message |
 | Interface JavaFX en temps réel, en au moins 2 langues | ❌ |
-| Javadoc complète et couverture ≥ 90 % sur **tout** le projet | 🟡 Faites pour les équipements seulement |
+| Javadoc complète et couverture ≥ 90 % sur **tout** le projet | ✅ Javadoc de tout le projet, 97 % des lignes et 95 % des branches (29/12) ; à maintenir avec les interfaces |
 | Analyse SonarQube ou Codacy | ❌ |
 
 **Les écarts plus discrets**
 | Écart | Où le traiter | Remarque |
 |---|---|---|
-| **Les types d'alertes** : l'interface graphique doit afficher *« surcharge, panne d'équipement, contrat en défaut »*, mais `TypeAlerte` ne contient que `SURCHARGE` | Partie D ou Sprint 2 | Ajouter `PANNE_EQUIPEMENT` et `CONTRAT_EN_DEFAUT`, puis décider **qui les déclenche** (choix de modélisation) |
-| **La surcharge** doit être *« refusée ou renégociée »* : seul le refus existe (`REJETEE_RESEAU`) | Partie D ou Sprint 2 | Une renégociation pourrait réduire la quantité au maximum admissible (choix à faire) |
+| **Les types d'alertes** : l'interface graphique doit afficher *« surcharge, panne d'équipement, contrat en défaut »*, mais `TypeAlerte` ne contient que `SURCHARGE` | Partie D ou Sprint 2 | 🟡 Les deux types existent. `CONTRAT_EN_DEFAUT` est émise par le marché ; **personne ne déclenche** `PANNE_EQUIPEMENT` |
+| **La surcharge** doit être *« refusée ou renégociée »* : seul le refus existe (`REJETEE_RESEAU`) | Partie D ou Sprint 2 | ✅ Le marché réduit l'échange à la capacité restante, et le rejette s'il n'en reste plus. À confirmer en équipe (section 1.6) |
 | **Les alertes déclenchées par les équipements** : *« produire() et consommer() […] ajustent la production, la consommation ou le déclenchement d'alertes »* | Sprint 2 | Aujourd'hui, seule la zone crée des alertes. Attention : un équipement ne doit pas dépendre de `simulation` |
 | **Le contrat expiré** : l'exception existe, mais il reste à vérifier qu'elle est levée dans le parcours d'une transaction | Partie D (tests) | |
 | **`BatterieDomestique`** est nommée explicitement dans le sujet, mais on l'a fusionnée dans `Batterie` | Rapport | **À justifier explicitement**, sinon le correcteur pourrait croire à un oubli : comportement identique, appartenance portée par le détenteur |
 | **Les questions de conception citées par le sujet** (*« comment gérer une transaction partiellement exécutée ? comment répartir l'énergie quand la demande dépasse l'offre ? »*) | Rapport et Sprint 2 | La première est traitée par le marché existant ; la seconde se pose dans le gestionnaire |
 
 **Ce qui va au-delà du sujet** (à valoriser dans la section imposée *« nouvelles fonctionnalités ajoutées au cahier des charges de base »*)
-- **Des équipements non demandés** : `Hydrolienne` (marée), `Cogeneration` (pilotable), `PompeAChaleur`, `ChauffeEau`, `LaveLinge` (le sujet ne les cite qu'en exemple) et `BornedeRecharge`.
+- **Des équipements non demandés** : `Hydrolienne` (marée), `Cogeneration` (pilotable), `PompeAChaleur`, `ChauffeEau`, `LaveLinge` (le sujet ne les cite qu'en exemple).
 - **Des modèles plus riches que le « modèle simplifié » demandé** :
   - éolienne : montée cubique et vitesse de coupure ;
   - hydrolienne : marée semi-diurne et production dans les deux sens ;
@@ -162,6 +165,7 @@
   - appareils programmables : heure limite fixée par cycle, décalage proposé par le gestionnaire ;
   - PAC : déperditions du logement et COP avec plancher ;
   - chauffe-eau : pertes de Newton, soutirage, réchauffe plafonnée.
+- **Une simulation plus fine** : batterie communautaire répartie au prorata, V2G piloté selon les besoins du membre, météo journalière, choix de l'heure la moins chère, bilan énergétique contrôlé à chaque heure.
 - **Une couverture de 100 % des branches** sur les 13 classes d'équipements traitées.
 - **Aucun bonus** n'est commencé : optimiseur d'échange, prévisions, sérialisation, graphiques, simulation d'incident. La simulation d'incident rejoindrait l'alerte « panne d'équipement ».
 
@@ -227,6 +231,17 @@
   - formules du chauffe-eau et de la PAC obtenues **avec l'aide d'une IA**, puis discutées et justifiées physiquement (à tracer dans le journal des prompts).
 - **Bugs de la première version** : signature de `besoinEnergie` différente de celle de l'interface, `extends` manquant, `kLogement` jamais affecté, validations inversées (toutes les PAC réelles refusées), constante redéclarée, besoin de la PAC qui démarrait l'appareil, besoin du lave-linge égal au cycle entier, heure limite figée à la construction.
 - Javadoc rédigée par l'IA et relue (au passage, une erreur d'encodage des accents a été corrigée). 47 tests, 10 valeurs calculées par Rail-âne, **toutes justes du premier coup**.
+
+### 28/12 : fusions et partage du Sprint 2
+- Fusion des quatre PR de Rail-âne, puis du marché et du réseau (RaphPrt), puis de l'étape de marché (Mat-rgb66).
+- **Partage de la simulation à deux** : Rail-âne fait la partie énergie, Mat-rgb66 le marché et les indicateurs. Le point de contact est un contrat simple : `BilanHoraire` → `EtapeMarche.executer` → `ResultatMarcheHoraire`. Chacun peut avancer sans attendre l'autre.
+- **Incident** : un envoi de fichiers par le site de GitHub (« Add files via upload ») a écrasé `MarcheEnergie` sur `main`. Corrigé par la PR #8.
+
+### 29/12 : Sprint 2, partie énergie
+- Dans l'ordre : structure du gestionnaire et historiques, contrôle de cohérence du bilan, boucle horaire, batteries domestiques, V2G, batterie communautaire, météo, appareils programmables, scénario de démonstration. Détail en 3.16 à 3.22.
+- **Changement de méthode** : au milieu de la journée, Rail-âne a demandé d'accélérer. Jusqu'au V2G, les choix sont passés par des questions. Ensuite (batterie communautaire, météo, appareils programmables), l'IA a proposé les règles avec leur justification, et Rail-âne les a codées.
+- PR #9 fusionnée dans l'après-midi.
+- Suppression de `BornedeRecharge` (section 3.15) et Javadoc de tout le projet.
 
 ---
 
@@ -402,12 +417,69 @@
 - **Les limites** : pas d'inertie thermique du logement (la consigne est supposée tenue à chaque heure), et une température extérieure supposée constante sur l'heure.
 - **Valeurs de test** (K = 0,15 kW/K, consigne à 20 °C) : à 7 °C, P_th = 1,95 et COP = 3, soit **0,65 kWh** ; à −30 °C, P_th = 7,5 et COP = 1, soit **7,5 kWh**.
 
-### 3.15 La borne de recharge
-- **Le double comptage** : la recharge est déjà comptée par `VehiculeElectriqueV2G.consommerEnergie()`. Si la borne consommait aussi, le bilan compterait l'énergie deux fois.
-- **Son rôle** : elle **transmet** l'énergie et **limite la puissance** de charge, sans rien consommer elle-même. Elle n'a donc **pas sa place sous `SourceConsommation`** et hérite directement d'`Equipement`.
-- **La puissance réelle** = `min(puissance de la borne, puissance du véhicule)` : le maillon le plus faible fixe la limite.
-- **Qui connaît qui ?** **La borne connaît le véhicule branché**, comme dans la réalité. `brancher(v)` appelle `v.activer()`, puisque pour le V2G « actif » veut dire « branché ».
-- **Une contrainte d'organisation** : elle dépend du V2G modifié, qui n'existe que sur `sprint1-stockage`. Elle sera codée après les fusions.
+### 3.15 La borne de recharge (supprimée le 29/12)
+**La classe `BornedeRecharge` n'existe plus.** Le raisonnement est gardé ici, car il a sa place dans le rapport.
+
+- **Première idée** : la classer parmi les consommateurs, puisqu'elle tire du courant. C'était un **double comptage** : la recharge est déjà comptée par le véhicule.
+- **Deuxième idée** : la placer directement sous `Equipement`. Elle transmet l'énergie et limite la puissance à `min(borne, véhicule)`, sans rien consommer.
+- **Pourquoi elle a été supprimée** : en écrivant le pilotage du V2G, on a constaté qu'elle n'apportait plus rien.
+  - `VehiculeElectriqueV2G` a déjà une puissance maximale, qui joue le rôle du `min(borne, véhicule)`.
+  - Il gère déjà le branchement avec `activer()` et `desactiver()`.
+  - La classe n'avait ni logique ni test, et **aucun autre code ne l'utilisait**.
+- **L'argument de conception** : ne pas garder une classe qui ne porte aucun comportement propre. C'est le même principe que pour la fusion des deux batteries (3.8).
+- **Conséquence sur le sujet** : la hiérarchie garde 14 classes pour 10 demandées. Une « copropriété avec bornes de recharge » se représente par un membre qui possède des véhicules.
+- **Ce qu'on perd** : une borne partagée entre plusieurs véhicules, ou plus faible que le véhicule, ne peut plus être représentée séparément. Pour la seconde, il suffit de donner au véhicule la puissance de la borne.
+
+### 3.16 La structure de la simulation
+- **Une seule méthode publique, `simuler()`**, qui appelle `simulerHeure()` autant de fois que le pas contient d'heures. Un pas d'un jour fait donc 24 tours, et la météo change à chaque tour.
+- **L'ordre d'une heure** : météo ; pour chaque membre, production, décalage des appareils, consommation, voitures, batteries ; batteries communautaires ; marché ; historiques ; et l'horloge **en dernier**, pour que toute l'heure porte la même date.
+- **Un seul appel par équipement et par heure**, car chaque appel fait évoluer son état.
+- **Les historiques** : une `List<BilanHoraire>` et une `List<ResultatMarcheHoraire>`. Rail-âne a préféré garder le résultat entier plutôt que deux listes de transactions et d'alertes : les résidus et les contrats non valides de chaque heure restent disponibles pour les indicateurs.
+
+### 3.17 Le bilan d'un membre et son contrôle
+- **Les colonnes** : `production` ne compte que les sources, `consommation` que les appareils. Les batteries et les voitures vont dans `charge` et `decharge`.
+  - L'exemple qui a tranché : un panneau produit 10 kWh, la voiture en charge 5 à midi et les rend le soir. Les compter en production donnerait 15 kWh, ce qui est faux.
+- **Le contrôle** : sur l'ensemble des membres, Σ `bilanRestant` = Σ (production − consommation − charge + décharge) − charge communautaire + décharge communautaire.
+- **Pourquoi dans `BilanHoraire` et pas dans `BilanMembre` ?** Rail-âne l'a trouvé sur un exemple : un membre a 10 kWh de trop, la batterie communautaire en prend 4, il lui en reste 6. La formule individuelle donne 10, donc `BilanMembre` refuserait un bilan juste. Seul `BilanHoraire` connaît les flux communautaires.
+- **À quoi il sert** : à chaque heure simulée, le programme vérifie qu'aucune énergie n'apparaît ni ne disparaît. Rail-âne avait remarqué un bilan impossible dans un test existant ; le contrôle le refuse désormais.
+
+### 3.18 Le pilotage des batteries et du V2G
+- **La décision** dépend de l'écart du membre, `production − consommation` : un excédent charge, un déficit décharge. L'écart est mis à jour après chaque appareil, avec la quantité **réellement** acceptée.
+- **Une voiture sous sa réserve** se charge en priorité, même si le membre est en déficit. La recharge commence dès le branchement, ce qui règle aussi le cas d'un départ proche.
+- **Le problème de la quantité** : `produireEnergie` injecte tout ce qui dépasse la réserve. Pour un déficit de 2 kWh, la voiture en injectait 7, et le surplus partait en vente.
+- **La solution** : `injecter(instant, quantite)` et `charger(instant, quantite)`, écrites **dans le véhicule**, car lui seul connaît son branchement, son départ et sa réserve. Appeler `destocker` directement aurait contourné ces règles.
+- **Un seul appel par voiture et par heure** : la limite de puissance s'applique à chaque appel, donc deux appels permettraient 14 kWh avec une borne de 7 kW.
+- **Les voitures passent avant les batteries**, pour garantir d'abord le trajet. L'inconvénient : la voiture s'use un peu plus.
+
+### 3.19 La batterie communautaire
+- **Elle ne traite que le solde global**, pour laisser les membres échanger entre eux d'abord. Avec A +10, B −6 et C +2, le solde est de +6 : elle prend 5 à A et 1 à C, et il reste +5, −6 et +1 pour le marché.
+- **La répartition se fait au prorata** des excédents pour une charge, des déficits pour une décharge.
+- La correction d'arrondi sur le dernier membre, prévue au départ, a été abandonnée : la tolérance de 1e-9 kWh suffit.
+- **Une limite assumée** : l'énergie est prise et rendue gratuitement. À confirmer en équipe.
+
+### 3.20 La météo
+- **`ProfilMeteo`** est une interface à une méthode, sur le modèle de `PolitiquePrixLimite`. Changer de saison ou lire un fichier ne demandera pas de modifier le gestionnaire (principe ouvert/fermé).
+- **`MeteoJournaliere`** : soleil en `max(0, E_max × sin(π (h − 6) / 12))`, nul de 18 h à 6 h ; température en `T_moy + A × cos(2π (h − 15) / 24)`, maximale à 15 h ; vent constant.
+- **Les limites** : le lever et le coucher sont fixes, il n'y a pas de nuages, le vent ne varie pas.
+- Sans profil, la météo reste fixe, ce qui rend les tests simples et prévisibles.
+
+### 3.21 Le décalage des appareils programmables
+- **Le prix** vient du contrat du membre, connu à l'avance pour chaque heure, contrairement au prix du marché.
+- **Le créneau** est l'heure la moins chère jusqu'à l'heure limite, la plus tôt en cas d'égalité. Il doit être **strictement** moins cher, donc il n'y a pas de seuil arbitraire à choisir.
+- **Le soleil d'abord** : si la production du membre suffit, l'appareil démarre. Sinon, il quitterait un midi ensoleillé pour une nuit à bas prix, à l'inverse de l'objectif d'autoconsommation.
+- **Les approximations** : seul le prix de l'heure de démarrage est comparé, et la consommation des autres appareils n'est pas déduite de la production.
+- Avec un contrat à prix fixe, rien n'est jamais décalé.
+
+### 3.22 Le scénario de démonstration (`ScenarioDemonstration`)
+- **Trois membres** : une maison solaire avec batterie, une famille avec voiture V2G et lave-linge, un atelier avec éolienne. S'y ajoutent une batterie de quartier et une météo de juin.
+- **Ce qu'on y voit en 24 h** (affichage par `AfficheScenario`, dans les tests) :
+  - la nuit, la voiture alimente la famille ;
+  - de 8 h à 18 h, la maison vend aux deux autres ; la batterie du quartier se remplit de 10 h à 14 h ;
+  - de 18 h à 20 h, les trois membres n'ont plus besoin du marché, grâce aux batteries et à la voiture ;
+  - le lave-linge prévu à 19 h tourne à 21 h, après la pointe de prix ;
+  - la maison finit avec 4,11 € de plus, la famille 1,12 € et l'atelier 2,98 € de moins.
+- **Une limite** : l'énergie dépensée pendant le trajet de la voiture n'est pas modélisée.
+- Le scénario sert à la fois de **test d'intégration** et de **démonstration pour l'oral**.
 
 ---
 
@@ -417,14 +489,14 @@
 |---|---|---|
 | **Méthode template** | `SourceProduction.produireEnergie`, `SourceConsommation.consommerEnergie` (`final`) | Étapes communes écrites une fois ; les sous-classes ne fournissent que la partie variable (`puissanceKw`, `puissanceKwConso`) |
 | **S (responsabilité unique)** | Le V2G expose ses capacités, le gestionnaire décide. L'appareil vérifie ses contraintes, le gestionnaire propose les créneaux | Chaque classe a une seule raison de changer |
-| **O (ouvert/fermé)** | Le test « actif » est dans les sous-classes pilotables, pas dans les classes mères | Ajouter une source ne modifie pas `SourceProduction` |
+| **O (ouvert/fermé)** | Le test « actif » est dans les sous-classes pilotables, pas dans les classes mères | Ajouter une source ne modifie pas `SourceProduction`. De même, `ProfilMeteo` permet une autre météo sans toucher au gestionnaire |
 | **L (substitution de Liskov)** | Toute `SourceProduction` ou `SourceConsommation` respecte le contrat : résultat dans `[0, Pmax] × 1 h` | Garanti par le `final` et le plafonnement |
-| **I (ségrégation des interfaces)** | `Pilotable` n'est implémentée que par la cogénération, les appareils programmables, le V2G et la borne. Le V2G implémente `Producteur`, `Consommateur` et `Pilotable` | On n'implémente que ce dont on a besoin |
+| **I (ségrégation des interfaces)** | `Pilotable` n'est implémentée que par la cogénération, les appareils programmables et le V2G. Le V2G implémente `Producteur`, `Consommateur` et `Pilotable` | On n'implémente que ce dont on a besoin |
 | **D (inversion des dépendances) et absence de cycle** | `equipements` ne dépend pas de `simulation` ; le gestionnaire appelle les équipements par leurs interfaces | Pas de dépendance circulaire entre paquets |
 | **DRY** | Une seule classe `Batterie` ; `verifierDepart` privée dans le V2G ; méthodes privées de la PAC ; `demarrageProgramme` dans la classe mère | La dette restante est `DUREE_REFERENCE_H`, présente en 3 exemplaires |
 | **Séparation commande et requête** | `besoinEnergie()` sans effet de bord | Une question ne modifie pas l'état |
 | **Encapsulation** | Attributs `private`, accès par getters ; constantes `private static final` ; validations dans les constructeurs | Un objet invalide ne peut pas exister |
-| **Patron Stratégie** (déjà existant) | Tarification du marché (fixe, enchère, dynamique) | Exigé par le sujet |
+| **Patron Stratégie** (déjà existant) | Tarification du marché (fixe, enchère, dynamique) ; `ProfilMeteo` et `PolitiquePrixLimite` suivent la même idée | Exigé par le sujet pour la tarification |
 
 ---
 
@@ -451,6 +523,12 @@
 | Chauffe-eau incapable de tout réchauffer en 1 h | Température atteinte conservée | État physique |
 | COP par grand froid | Plancher à 1 | Le modèle linéaire deviendrait négatif |
 | T_ext ≥ consigne | P_th = 0 | Pas de chauffage nécessaire |
+| Voiture débranchée, partie ou sous sa réserve | N'injecte rien | Règles vérifiées dans le véhicule |
+| Voiture sous sa réserve et membre en déficit | Se charge quand même | Le trajet est prioritaire |
+| Batterie communautaire quand la communauté est à l'équilibre | Ne bouge pas | Les membres échangent directement |
+| Bilans restants incohérents avec les flux | `IllegalArgumentException` | De l'énergie serait créée ou perdue |
+| Contrat non valide pendant la recherche d'un créneau | L'appareil démarre comme prévu | La simulation continue |
+| Aucun créneau strictement moins cher | Pas de décalage | Reporter sans gain n'a pas d'intérêt |
 | Paramètres non physiques (k, volumes, COP < 1, kLogement < 0, puissances ≤ 0, rendement hors ]0, 1]) | `IllegalArgumentException` dans les constructeurs | Validation à la construction |
 
 ---
@@ -476,6 +554,9 @@
 | Décalage indéfini | Limité par l'heure limite de démarrage | Contradiction relevée par Rail-âne sans aide |
 | COP à −30 °C = 6,7 | −0,7 (signe perdu) | Faire l'application numérique avec les signes, puis vérifier la vraisemblance physique |
 | Besoin du lave-linge = « 1 kW » | 2 kWh | **Toujours vérifier l'unité** (puissance ou énergie) |
+| `bilanRestant` = production − consommation | Il manque les stockages, puis les flux communautaires | Tester une formule sur un exemple chiffré |
+| « Rendre est une production » | Une batterie rend ce qu'elle a pris | Faire le total de la journée : 15 kWh au lieu de 10 |
+| « Le déstockage n'a pas lieu » si la voiture est débranchée | `destocker` vient de `Stockage`, qui ignore le branchement | Vérifier quelle classe connaît la règle |
 
 ### 6.2 Les bugs de code détectés en relecture
 - **Production** : champ `private` lu dans une sous-classe (compilation impossible) ; getter redéfini inutilement ; `actif` impossible à passer à `true` dans le panneau (production toujours nulle) ; commentaire copié-collé de l'hydrolienne dans l'éolienne ; réactivation de la cogénération après une désactivation ; constantes de l'hydrolienne passées en attributs d'instance (régression) ; conditions redondantes (branches impossibles à couvrir).
@@ -493,11 +574,17 @@
   - paramètre inutile laissé dans deux constructeurs ;
   - attribut redondant `cycleEnCours` ;
   - constante non `static` et nombre magique `1.163` répété 3 fois.
+- **Simulation** :
+  - bilan total comparé à 0 au lieu de la somme des bilans restants (toute communauté avec un surplus aurait été refusée) ;
+  - `return` placé dans la boucle de `calculerProduction` : la compilation est refusée, mais l'éditeur l'avait masqué (section 6.4) ;
+  - dans `injecter`, minimum pris entre une quantité côté réseau et une quantité côté batterie (1,6 kWh livrés au lieu de 2), et `Math.max(0, …)` oublié, donc une exception sous la réserve. **Un ancien test a détecté cette régression.**
 
 ### 6.3 Les erreurs dans les valeurs de test
 - **Production** : 5 valeurs sur 5 justes ; 2 `@Disabled` oubliés.
 - **Stockage** : 2 valeurs fausses, donc **build en échec**. L'une était **copiée du test précédent** (3,2 au lieu de 9), l'autre utilisait le mauvais taux de dégradation (9 au lieu de 5). Le test a joué son rôle : ce n'était pas le code qui était faux, mais l'attente.
 - **Consommation** : 10 valeurs sur 10 justes.
+- **Simulation** : les valeurs calculées par Rail-âne sont toutes justes. Deux valeurs du test de décharge (3 et 0,25 kWh) ont été calculées par l'IA, à la demande de Rail-âne.
+- **Un test du binôme** contenait des bilans impossibles (5 produits, 1 consommé, 2 restants). Le contrôle de `BilanHoraire` les a refusés, et ils ont été corrigés.
 
 ### 6.4 Les incidents d'outillage
 - `sed` a converti les fins de ligne CRLF en LF, et un diff de tout le dépôt est apparu ; les CRLF ont été restaurées.
@@ -507,6 +594,10 @@
 - Fichiers non enregistrés lors de plusieurs relectures, et onglets d'**autres branches** restés ouverts, avec un risque de mélanger les branches en enregistrant.
 - Erreur d'encodage des accents dans un fichier, lors d'une substitution automatique dans la Javadoc ; repérée et corrigée.
 - Ancien commit encore visible après le force-push : c'est le comportement normal de GitHub.
+- **Maven trompé par l'éditeur** : l'extension Java écrit dans `target/classes` même quand le code est faux, et Maven croit alors tout compilé. Les tests sont lancés sur une copie neuve du projet.
+- **Tests écrasés** : six tests ont disparu quand l'éditeur a enregistré une ancienne version du fichier. Repéré parce que le **nombre** de tests avait baissé, alors que tout était vert.
+- **Formatage automatique** : l'éditeur recoupait la Javadoc à chaque enregistrement. Réglage : `"java.format.comments.enabled": false`.
+- **Envoi par le site de GitHub** : il écrase les fichiers sans fusionner (voir 28/12). Passer par une branche et une PR.
 
 ---
 
@@ -518,6 +609,10 @@
 | Production | `SourceProductionTest`, `PanneauSolaireTest`, `EolienneTest`, `HydrolienneTest`, `CogenerationTest` | 33 | 100 % |
 | Stockage | `StockageTest`, `BatterieTest`, `VehiculeElectriqueV2GTest` | 34 | 100 % (Stockage 22/22, V2G 14/14) |
 | Consommation | `SourceConsommationTest`, `ApplianceProgrammableTest`, `PompeAChaleurTest`, `LaveLingeTest`, `ChauffeEauTest` | 47 | 100 % |
+| Marché, contrats, membres, réseau (RaphPrt) | `MarcheEnergieTest`, `TransactionTest`, `ContratTest`, `MembreCommunauteTest`, `ZoneReseauTest`… | 94 | 93 à 100 % selon le paquet |
+| Simulation | `GestionnaireCommunauteTest`, `DecalageAppareilsTest`, `ScenarioDemonstrationTest`, `EtapeMarcheTest`… | 74 | 89 % |
+
+**État au 29/12** : 300 tests, dont 299 réussis. Le dernier attend le choix de l'équipe entre refuser et réduire (section 1.6). Sur tout le projet, 97 % des lignes et 95 % des branches sont couvertes. Les tests ajoutés depuis au V2G (5) et à la météo (13) ne sont pas dans les lignes du Sprint 1.
 
 - **Les techniques employées** :
   - **sous-classes de test** pour tester une classe abstraite (`SourceFixe`, `ConsoFixe`, `ApplianceFixe`) ;
@@ -525,14 +620,15 @@
   - tests d'**exceptions** (`assertThrows`) ;
   - test anti-boucle infinie avec un délai maximal (`assertTimeout`) ;
   - scénarios en plusieurs étapes (programmation, démarrage, désactivation, déclenchement unique ; pause et reprise) ;
-  - test d'**absence d'effet de bord** (le besoin ne démarre pas la PAC).
+  - test d'**absence d'effet de bord** (le besoin ne démarre pas la PAC) ;
+  - **test d'intégration** : trois membres pendant 24 h, avec des propriétés générales (l'argent se déplace sans être créé, la voiture garde sa réserve, le réseau n'est jamais saturé).
 - **La méthode** : l'IA écrit le squelette, **Rail-âne calcule les valeurs attendues** à la main avec ses formules. Ça prouve la maîtrise des modèles, et ça a révélé des erreurs d'attente sans masquer de bug de code.
 - **Le marqueur `Double.NaN` dans les TODO** : `assertEquals(NaN, x)` échoue toujours, donc un oubli ne peut pas passer par hasard, contrairement à un 0 en attente.
 - La couverture à 100 % des branches a imposé de supprimer des **conditions redondantes** : la couverture a servi d'outil de **simplification** du code.
 
 ### 7.2 La Javadoc
 - Rédigée par l'IA à partir du code fonctionnel de Rail-âne (usage autorisé par le sujet), **relue par Rail-âne**, en particulier les phrases qui décrivent ses choix.
-- Vérifiée avec `javadoc -Xdoclint:all` : **0 avertissement** sur les 13 classes concernées.
+- Vérifiée avec `javadoc -Xdoclint:all` : 0 avertissement sur les 13 classes du Sprint 1. Le 29/12, étendue par l'IA à **tout le projet**, y compris les champs privés : il reste un seul avertissement, sur le constructeur par défaut d'`EnchereMeilleurPrix`. **Chaque auteur doit relire la Javadoc ajoutée à ses classes.**
 - **Contenu** : le modèle et les formules dans la Javadoc de chaque classe, les unités de tous les champs, `@param`, `@return` et `@throws`, **les effets de bord, les approximations, les limites et les cas limites**. Une Javadoc **décrit** le comportement, elle ne le **critique** pas (erreur corrigée sur la cogénération).
 
 ### 7.3 Les conventions adoptées
@@ -546,6 +642,18 @@
 
 ## 8. Matériau pour le rapport, section par section
 
+### Ce qui est nouveau depuis le 27/12
+| Section du rapport | À ajouter ou à corriger | Source |
+|---|---|---|
+| Architecture | **Retirer `BornedeRecharge`** du diagramme et de sa légende (`04_architecture.tex`, vers les lignes 66 et 106). Récrire le paragraphe sur la borne (ligne 112) : deux placements, puis suppression | 3.15 |
+| Architecture | Compléter « Simulation et interfaces utilisateur » : ordre d'une heure, contrat entre les deux moitiés du binôme, `ProfilMeteo` | 3.16, 3.20 |
+| Méthode de travail | Le passage sur la borne (`07_methode_travail.tex`, ligne 99) est à revoir ; ajouter le partage à deux et l'incident du 28/12 | 2, 6.4 |
+| Modèles physiques | Météo journalière | 3.20 |
+| Fonctionnalités ajoutées | Batterie communautaire, V2G piloté, décalage selon le prix ; retirer la borne si elle y est citée | 3.18 à 3.21 |
+| Qualité | 300 tests, 97 % des lignes, contrôle de cohérence à chaque heure, test d'intégration | 3.17, 7.1 |
+| Cahier des charges | Limites : batterie communautaire gratuite, trajet de la voiture non modélisé, approximations du décalage | 3.19 à 3.22 |
+
+
 ### Cahier des charges
 - Reformuler les exigences du sujet, puis les **hypothèses de modélisation** : pas horaire, quantités côté réseau, marée semi-diurne, régime établi pour la PAC, température homogène du ballon.
 - Lister les **limites assumées** : pas d'inertie thermique, puissance du lave-linge constante, usure linéaire, COP linéaire par morceaux, pas de stratification du ballon.
@@ -558,12 +666,11 @@
 ### Architecture et diagrammes
 - **Diagramme de classes** :
   - hiérarchie `Equipement`, puis `SourceProduction`, `Stockage` et `SourceConsommation`, puis leurs sous-classes ;
-  - `BornedeRecharge` directement sous `Equipement` ;
   - `Batterie` unique ;
   - interfaces `Producteur`, `Consommateur`, `Stockable` et `Pilotable` ;
   - **montrer les méthodes template** (`final`) et les méthodes abstraites `protected`.
 - **Diagramme de composants** : les paquets et le **sens des dépendances** (`simulation` → `equipements`, jamais l'inverse).
-- **Justifications** : sections 3 et 4 de ce journal. Mettre en avant les **revirements** (batterie unique, borne hors de `SourceConsommation`, heure limite par cycle), qui montrent une conception réfléchie et non plaquée.
+- **Justifications** : sections 3 et 4 de ce journal. Mettre en avant les **revirements** (batterie unique, borne déplacée puis supprimée, heure limite par cycle), qui montrent une conception réfléchie et non plaquée.
 - **Un diagramme de séquence possible** : le gestionnaire appelle `produireEnergie`, qui appelle `puissanceKw` puis plafonne ; ou le gestionnaire appelle `decalerSelonPrix`, qui appelle `reprogrammer`.
 
 ### Modèles physiques (une sous-section valorisante)
@@ -592,6 +699,10 @@
   - le modèle linéaire du COP « tiré » d'une IA était **faux par grand froid**, ce qu'une simple application numérique a révélé ;
   - l'IA s'est aussi trompée : son guide sous-estimait les modifications de `BornedeRecharge` (il ne suffisait pas de changer le `extends`) ;
   - lors d'une substitution automatique, elle a cassé l'encodage d'un fichier. **Tout ce qu'elle produit doit être vérifié.**
+- **À partir du Sprint 2**, à dire honnêtement :
+  - pour tenir les délais, l'IA a **proposé** les règles de la batterie communautaire, de la météo et du décalage, au lieu de les faire trouver ; Rail-âne les a codées et doit savoir les défendre ;
+  - le scénario de démonstration et la Javadoc de tout le projet ont été écrits par l'IA ;
+  - la suppression de la borne vient d'un conseil de l'IA, accepté par Rail-âne.
 - **La répartition des rôles** : Rail-âne pour les décisions et le code ; l'IA pour les questions, la relecture, la Javadoc relue et les squelettes de tests ; Rail-âne pour les valeurs attendues.
 - **Le temps** : la méthode socratique est plus lente qu'une réponse directe (environ 4 à 7 h par partie), mais c'est un investissement pour la soutenance.
 
@@ -607,6 +718,11 @@
 5. **26/12** · Rail-âne · Claude Code · Questions socratiques sur le stockage et le V2G, relectures, Javadoc, squelettes de tests · Décisions prises par Rail-âne : cycles équivalents, rendement unique côté réseau, puissance maximale unique, exception sur une quantité négative, une seule classe `Batterie`, réserve et heure de départ du V2G ; code écrit par Rail-âne ; Javadoc générée puis relue ; 2 valeurs de test corrigées après l'échec du build (`ce8948b`).
 6. **27/12** · Rail-âne · Claude Code · Questions socratiques sur la consommation, relectures, Javadoc, squelettes de tests · Décisions prises par Rail-âne : méthode template, besoin selon l'état, heure limite fixée à chaque cycle, modèles PAC (COP avec plancher à 1) et chauffe-eau (Newton et soutirage), borne hors de `SourceConsommation` ; **formules de départ du chauffe-eau et de la PAC trouvées avec l'aide d'une IA, puis discutées, corrigées (COP par grand froid) et justifiées physiquement** ; code écrit par Rail-âne ; Javadoc générée puis relue ; 10 valeurs de test calculées par Rail-âne.
 7. **27/12** · Rail-âne · Claude Code · Rédaction de ce journal de bord personnel à partir de l'historique de la discussion · Document de synthèse pour le rapport et le transfert de contexte · Relu par Rail-âne.
+8. **29/12** · Rail-âne · Claude Code · Structure de `GestionnaireCommunaute`, questions sur le bilan restant et les historiques, relectures, tests · Décisions prises par Rail-âne : garder le résultat complet du marché, placer le contrôle de cohérence dans `BilanHoraire` ; code écrit par Rail-âne ; bugs de comparaison et de `return` corrigés après relecture (`959be45`).
+9. **29/12** · Rail-âne · Claude Code · Pilotage des batteries et du V2G · Rail-âne a conclu que la production de la journée ne change pas quand la voiture rend son énergie, et que la quantité injectée doit être limitée dans la classe du véhicule ; règle de décision complétée par l'IA ; deux valeurs de test calculées par l'IA (3 et 0,25 kWh) ; code écrit par Rail-âne, `injecter` corrigé après deux erreurs (`10bf6a3`).
+10. **29/12** · Rail-âne · Claude Code · « Accélérer » : guides pour la batterie communautaire et la météo · Règles et formules proposées par l'IA avec leur justification ; code écrit par Rail-âne sans erreur de logique (`10bf6a3`).
+11. **29/12** · Rail-âne · Claude Code · Guide pour le décalage des appareils programmables · Règle proposée par l'IA (prix du contrat, créneau le moins cher, soleil d'abord) ; code écrit par Rail-âne, juste du premier coup.
+12. **29/12** · Rail-âne · Claude Code · « Mettre à jour la Javadoc de tout le projet, préparer le scénario, supprimer la borne, mettre à jour le journal » · Javadoc, scénario et tests d'intégration écrits par l'IA ; un contrôle automatique a vérifié que la Javadoc ne modifiait aucune ligne de code · **À relire par Rail-âne et par l'auteur de chaque classe.**
 
 ---
 
@@ -628,6 +744,11 @@
 - **D'où vient le 1,163 ?** De c = 4186 J/(kg·K) et de 1 L ≈ 1 kg, divisés par 3600 s/h.
 - **Pourquoi k ≤ 1 pour le chauffe-eau ?** Avec ce schéma explicite, k > 1 ferait passer l'eau sous la température ambiante.
 - **Pourquoi `estActif()` peut-il être faux après l'instant programmé ?** Le démarrage est détecté à l'appel de la consommation ou de la production ; c'est un effet de bord documenté.
-- **Pourquoi la borne n'hérite-t-elle pas de `SourceConsommation` ?** Elle ne consomme pas, elle transmet ; sinon il y aurait un double comptage.
+- **Pourquoi n'y a-t-il pas de borne de recharge ?** Le véhicule porte déjà la puissance maximale et le branchement ; la borne n'avait aucun comportement propre (section 3.15).
+- **Comment savez-vous que la simulation ne crée pas d'énergie ?** `BilanHoraire` compare à chaque heure les bilans restants aux flux et lève une exception au moindre écart.
+- **Pourquoi la batterie communautaire ne prend-elle pas tout l'excédent ?** Elle ne traite que le solde global, pour laisser les échanges entre membres se faire d'abord.
+- **Pourquoi une décharge n'est-elle pas une production ?** L'énergie a déjà été comptée quand elle a été produite ; la recompter fausserait l'autoconsommation.
+- **Pourquoi les voitures avant les batteries ?** Pour garantir d'abord le trajet du conducteur.
+- **Comment l'appareil connaît-il l'heure la moins chère ?** Il ne la connaît pas : le gestionnaire la cherche dans le contrat du membre et la propose ; l'appareil vérifie son heure limite.
 - **Comment avez-vous testé une classe abstraite ?** Avec une sous-classe de test minimale qui renvoie une valeur choisie.
 - **Comment l'IA a-t-elle été utilisée ?** Avec un cadre socratique, du code écrit par Rail-âne, une Javadoc et des squelettes générés puis relus, et des valeurs de test calculées par Rail-âne. Section 8, métacognition.

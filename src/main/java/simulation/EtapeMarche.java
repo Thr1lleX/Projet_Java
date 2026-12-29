@@ -22,14 +22,28 @@ public final class EtapeMarche {
     /** Évite de créer des offres et des résidus dus aux seuls arrondis numériques. */
     public static final double TOLERANCE_KWH = 1e-9;
 
+    /** Marché sur lequel les offres sont déposées. */
     private final MarcheEnergie marche;
+    /** Règle qui fixe le prix limite de chaque offre. */
     private final PolitiquePrixLimite politiquePrixLimite;
 
-    /** Utilise le prix contractuel d'un kWh comme prix limite par défaut. */
+    /**
+     * Crée une étape de marché dont le prix limite est le prix contractuel d'un kWh.
+     *
+     * @param marche marché sur lequel les offres sont déposées
+     * @throws IllegalArgumentException si le marché est nul
+     */
     public EtapeMarche(MarcheEnergie marche) {
         this(marche, (membre, instant) -> membre.getContrat().calculerFacture(1.0, instant));
     }
 
+    /**
+     * Crée une étape de marché.
+     *
+     * @param marche              marché sur lequel les offres sont déposées
+     * @param politiquePrixLimite règle qui fixe le prix limite de chaque offre
+     * @throws IllegalArgumentException si un paramètre est nul
+     */
     public EtapeMarche(MarcheEnergie marche, PolitiquePrixLimite politiquePrixLimite) {
         if (marche == null) throw new IllegalArgumentException("Marché obligatoire");
         if (politiquePrixLimite == null) throw new IllegalArgumentException("Politique de prix obligatoire");
@@ -40,6 +54,11 @@ public final class EtapeMarche {
     /**
      * Crée une offre de vente pour chaque excédent, une demande pour chaque déficit,
      * apparie le carnet puis renvoie les résultats de ce cycle.
+     *
+     * @param bilan bilan énergétique de l'heure
+     * @param zone  zone réseau traversée par les échanges
+     * @return les transactions, alertes, résidus et contrats invalides de l'heure
+     * @throws IllegalArgumentException si un paramètre est nul
      */
     public ResultatMarcheHoraire executer(BilanHoraire bilan, ZoneReseau zone) {
         if (bilan == null || zone == null) throw new IllegalArgumentException("Bilan et zone obligatoires");

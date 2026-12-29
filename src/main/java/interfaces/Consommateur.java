@@ -4,9 +4,14 @@ import java.time.LocalDateTime;
 
 /** Capacité à consommer de l'énergie. */
 public interface Consommateur {
-    /** @return énergie consommée (kWh) à l'instant donné */
+    /**
+     * Consomme de l'énergie pendant une heure et fait évoluer l'état de l'appareil.
+     *
+     * @param instant début de l'heure considérée
+     * @return énergie consommée, en kWh
+     */
     double consommerEnergie(LocalDateTime instant);
 
-    /** @return besoin d'énergie courant (kWh) */
+    /** {@return besoin d'énergie courant (kWh)} */
     double besoinEnergie();
 }

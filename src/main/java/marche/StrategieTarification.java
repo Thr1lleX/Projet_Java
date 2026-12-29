@@ -7,6 +7,8 @@ import java.util.List;
 public interface StrategieTarification {
 
     /**
+     * Calcule le prix unitaire d'un échange.
+     *
      * @param offres   offres de vente du carnet (non vide)
      * @param demandes demandes d'achat du carnet (non vide)
      * @param achat    demande en train d'être servie, qui fait partie de {@code demandes}

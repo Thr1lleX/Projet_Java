@@ -11,10 +11,20 @@ import java.util.UUID;
  */
 public abstract class Contrat {
 
+    /** Identifiant unique, généré à la création. */
     private final UUID id;
+    /** Premier jour de validité, inclus. */
     private final LocalDate dateDebut;
+    /** Dernier jour de validité, inclus. */
     private final LocalDate dateFin;
 
+    /**
+     * Crée un contrat valable du premier au dernier jour inclus.
+     *
+     * @param dateDebut premier jour de validité
+     * @param dateFin   dernier jour de validité, pas avant {@code dateDebut}
+     * @throws IllegalArgumentException si une date est nulle ou si la fin précède le début
+     */
     protected Contrat(LocalDate dateDebut, LocalDate dateFin) {
         if (dateDebut == null || dateFin == null) {
             throw new IllegalArgumentException("Dates de début et de fin obligatoires");
@@ -27,11 +37,21 @@ public abstract class Contrat {
         this.dateFin = dateFin;
     }
 
+    /** {@return l'identifiant du contrat} */
     public UUID getId() { return id; }
+
+    /** {@return le premier jour de validité} */
     public LocalDate getDateDebut() { return dateDebut; }
+
+    /** {@return le dernier jour de validité} */
     public LocalDate getDateFin() { return dateFin; }
 
-    /** @return true si le contrat est expiré à la date donnée */
+    /**
+     * Indique si le contrat est expiré.
+     *
+     * @param date date à contrôler
+     * @return {@code true} si la date est postérieure au dernier jour de validité
+     */
     public boolean estExpire(LocalDate date) {
         return date.isAfter(dateFin);
     }
@@ -39,6 +59,8 @@ public abstract class Contrat {
     /**
      * Vérifie que le contrat est valide à la date donnée. Le premier et le dernier jour
      * font partie de la période de validité.
+     *
+     * @param date date à contrôler
      * @throws ContratInvalideException si le contrat n'a pas commencé ou s'il est expiré
      */
     public void verifierValidite(LocalDate date) throws ContratInvalideException {
@@ -57,7 +79,12 @@ public abstract class Contrat {
     public abstract double calculerFacture(double quantiteKwh, LocalDateTime instant)
             throws ContratInvalideException;
 
-    /** Contrôle commun : quantité positive. */
+    /**
+     * Contrôle commun aux sous-classes : la quantité facturée ne peut pas être négative.
+     *
+     * @param quantiteKwh énergie facturée, en kWh
+     * @throws IllegalArgumentException si la quantité est négative
+     */
     protected void verifierQuantite(double quantiteKwh) {
         if (quantiteKwh < 0) throw new IllegalArgumentException("Quantité négative interdite");
     }

@@ -11,19 +11,44 @@ import java.util.List;
 /** Résultats produits par l'étape de marché pour un cycle horaire. */
 public final class ResultatMarcheHoraire {
 
+    /** Début de l'heure décrite. */
     private final LocalDateTime instant;
+    /** Transactions créées pendant l'heure, tous statuts confondus. */
     private final List<Transaction> transactions;
+    /** Alertes émises pendant l'heure. */
     private final List<AlerteReseau> alertes;
+    /** Énergie restée sans acheteur, par membre, en kWh. */
     private final Map<MembreCommunaute, Double> excedentsNonVendus;
+    /** Énergie restée sans vendeur, par membre, en kWh. */
     private final Map<MembreCommunaute, Double> deficitsNonCouverts;
+    /** Membres écartés du marché parce que leur contrat n'est pas valide. */
     private final List<MembreCommunaute> membresAvecContratExpire;
 
+    /**
+     * Crée un résultat sans résidu ni contrat invalide.
+     *
+     * @param instant      début de l'heure décrite
+     * @param transactions transactions créées pendant l'heure
+     * @param alertes      alertes émises pendant l'heure
+     * @throws IllegalArgumentException si un paramètre est nul
+     */
     public ResultatMarcheHoraire(LocalDateTime instant,
                                  List<Transaction> transactions,
                                  List<AlerteReseau> alertes) {
         this(instant, transactions, alertes, Map.of(), Map.of(), List.of());
     }
 
+    /**
+     * Crée un résultat complet. Les collections sont copiées.
+     *
+     * @param instant                  début de l'heure décrite
+     * @param transactions             transactions créées pendant l'heure
+     * @param alertes                  alertes émises pendant l'heure
+     * @param excedentsNonVendus       énergie restée sans acheteur, par membre (kWh)
+     * @param deficitsNonCouverts      énergie restée sans vendeur, par membre (kWh)
+     * @param membresAvecContratExpire membres écartés, contrat non valide
+     * @throws IllegalArgumentException si un paramètre est nul ou si un résidu est invalide
+     */
     public ResultatMarcheHoraire(LocalDateTime instant,
                                  List<Transaction> transactions,
                                  List<AlerteReseau> alertes,
@@ -43,13 +68,25 @@ public final class ResultatMarcheHoraire {
         this.membresAvecContratExpire = List.copyOf(membresAvecContratExpire);
     }
 
+    /** {@return le début de l'heure décrite} */
     public LocalDateTime getInstant() { return instant; }
+
+    /** {@return les transactions de l'heure, tous statuts confondus (non modifiable)} */
     public List<Transaction> getTransactions() { return transactions; }
+
+    /** {@return les alertes de l'heure (non modifiable)} */
     public List<AlerteReseau> getAlertes() { return alertes; }
+
+    /** {@return l'énergie restée sans acheteur, par membre, en kWh (non modifiable)} */
     public Map<MembreCommunaute, Double> getExcedentsNonVendus() { return excedentsNonVendus; }
+
+    /** {@return l'énergie restée sans vendeur, par membre, en kWh (non modifiable)} */
     public Map<MembreCommunaute, Double> getDeficitsNonCouverts() { return deficitsNonCouverts; }
+
+    /** {@return les membres écartés, contrat non valide (non modifiable)} */
     public List<MembreCommunaute> getMembresAvecContratExpire() { return membresAvecContratExpire; }
 
+    /** Vérifie les résidus, positifs et finis, et en fait une copie non modifiable. */
     private static Map<MembreCommunaute, Double> copierResidus(
             Map<MembreCommunaute, Double> residus) {
         for (Map.Entry<MembreCommunaute, Double> entree : residus.entrySet()) {

@@ -14,9 +14,13 @@ import java.time.LocalDateTime;
  */
 public class MeteoJournaliere implements ProfilMeteo {
 
+    /** Ensoleillement à midi, en W/m². */
     private final double ensoleillementMax;
+    /** Vitesse du vent, en m/s. */
     private final double vent;
+    /** Température moyenne de la journée, en °C. */
     private final double temperatureMoyenne;
+    /** Écart entre la moyenne et le maximum, en °C. */
     private final double amplitude;
 
     /**

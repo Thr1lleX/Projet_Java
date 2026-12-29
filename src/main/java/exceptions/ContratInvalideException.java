@@ -18,6 +18,8 @@ public class ContratInvalideException extends EnergieException {
     private final LocalDate date;
 
     /**
+     * Crée l'exception.
+     *
      * @param contratId identifiant du contrat
      * @param date      date à laquelle on a voulu l'utiliser
      * @param dateDebut premier jour de validité
@@ -30,9 +32,9 @@ public class ContratInvalideException extends EnergieException {
         this.date = date;
     }
 
-    /** @return identifiant du contrat concerné */
+    /** {@return identifiant du contrat concerné} */
     public UUID getContratId() { return contratId; }
 
-    /** @return date à laquelle on a voulu utiliser le contrat */
+    /** {@return date à laquelle on a voulu utiliser le contrat} */
     public LocalDate getDate() { return date; }
 }
