@@ -24,7 +24,6 @@ Légende: `A:` abstraite | `I:` interface | `E:` enum | `C:` classe | `<` hérit
 - C:Cogeneration < SourceProduction
 - C:Batterie < Stockage
 - C:VehiculeElectriqueV2G < Stockage ~Producteur,Consommateur,Pilotable
-- C:BornedeRecharge < SourceConsommation ~Pilotable
 - A/C:ApplianceProgrammable < SourceConsommation ~Pilotable (décale selon prix)
 - C:ChauffeEau < ApplianceProgrammable
 - C:LaveLinge < ApplianceProgrammable
