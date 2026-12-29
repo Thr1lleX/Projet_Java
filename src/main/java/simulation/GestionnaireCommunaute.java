@@ -3,6 +3,9 @@ package simulation;
 
 import membres.MembreCommunaute;
 import equipements.Batterie;
+import equipements.SourceConsommation;
+import equipements.SourceProduction;
+import equipements.VehiculeElectriqueV2G;
 import reseau.ZoneReseau;
 
 import java.time.LocalDateTime;
@@ -15,9 +18,26 @@ import interfaces.Producteur;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import reseau.ProfilMeteo;
 
+/**
+ * Fait avancer la simulation de la communauté, heure par heure.
+ * <p>
+ * Déroulement d'une heure :
+ * <ol>
+ *   <li>mise à jour de la météo ;</li>
+ *   <li>pour chaque membre : consommation, production, puis voitures et batteries
+ *       domestiques ;</li>
+ *   <li>batteries communautaires, sur le solde global de la communauté ;</li>
+ *   <li>marché, à partir de ce qui reste à chaque membre ;</li>
+ *   <li>enregistrement des historiques et avancement de l'horloge.</li>
+ * </ol>
+ * Chaque équipement n'est sollicité qu'une fois par heure, car chaque appel fait
+ * évoluer son état.
+ */
 public class GestionnaireCommunaute {
 
+    private final ProfilMeteo profilMeteo;
     private final List<MembreCommunaute> membres = new ArrayList<>();
     private final List<Batterie> batteriesCommunautaires = new ArrayList<>();
     private final List<ResultatMarcheHoraire> histResultats = new ArrayList<>();
@@ -29,11 +49,41 @@ public class GestionnaireCommunaute {
 
     private final List<BilanHoraire> histBilans = new ArrayList<>();
 
+    /**
+     * Crée un gestionnaire à météo fixe : les conditions de la zone ne changent pas
+     * d'elles-mêmes.
+     *
+     * @param zoneReseau   zone réseau de la communauté
+     * @param etapeMarche  étape de marché exécutée chaque heure
+     * @param pas          durée simulée par un appel à {@link #simuler()}
+     * @param instantDebut instant de la première heure simulée
+     * @throws IllegalArgumentException si un paramètre est nul
+     */
     public GestionnaireCommunaute(
             ZoneReseau zoneReseau,
             EtapeMarche etapeMarche,
             PasDeTemps pas,
             LocalDateTime instantDebut) {
+        this(zoneReseau, etapeMarche, pas, instantDebut, (instant, conditions) -> {
+        });
+    }
+
+    /**
+     * Crée un gestionnaire, sans membre ni batterie communautaire.
+     *
+     * @param zoneReseau   zone réseau de la communauté
+     * @param etapeMarche  étape de marché exécutée chaque heure
+     * @param pas          durée simulée par un appel à {@link #simuler()}
+     * @param instantDebut instant de la première heure simulée
+     * @param profilMeteo  évolution de la météo, appliquée au début de chaque heure
+     * @throws IllegalArgumentException si un paramètre est nul
+     */
+    public GestionnaireCommunaute(
+            ZoneReseau zoneReseau,
+            EtapeMarche etapeMarche,
+            PasDeTemps pas,
+            LocalDateTime instantDebut,
+            ProfilMeteo profilMeteo) {
 
         if (zoneReseau == null)
             throw new IllegalArgumentException("Zone réseau obligatoire");
@@ -43,13 +93,21 @@ public class GestionnaireCommunaute {
             throw new IllegalArgumentException("Pas de temps obligatoire");
         if (instantDebut == null)
             throw new IllegalArgumentException("Instant de début obligatoire");
-
+        if (profilMeteo == null)
+            throw new IllegalArgumentException("Profil météo obligatoire");
         this.zoneReseau = zoneReseau;
         this.etapeMarche = etapeMarche;
         this.pas = pas;
         this.instantCourant = instantDebut;
+        this.profilMeteo = profilMeteo;
     }
 
+    /**
+     * Ajoute un membre à la communauté.
+     *
+     * @param membre membre à ajouter
+     * @throws IllegalArgumentException si le membre est nul ou déjà présent
+     */
     public void ajouterMembre(MembreCommunaute membre) {
         if (membre == null) {
             throw new IllegalArgumentException("Membre obligatoire");
@@ -60,6 +118,12 @@ public class GestionnaireCommunaute {
         membres.add(membre);
     }
 
+    /**
+     * Ajoute une batterie partagée par toute la communauté.
+     *
+     * @param batterie batterie à ajouter
+     * @throws IllegalArgumentException si la batterie est nulle ou déjà présente
+     */
     public void ajouterBatterieCommunautaire(Batterie batterie) {
         if (batterie == null) {
             throw new IllegalArgumentException("Batterie obligatoire");
@@ -78,6 +142,7 @@ public class GestionnaireCommunaute {
         return Collections.unmodifiableList(batteriesCommunautaires);
     }
 
+    /** @return les résultats du marché, un par heure simulée, dans l'ordre (non modifiable) */
     public List<ResultatMarcheHoraire> getHistResultats() {
         return Collections.unmodifiableList(histResultats);
     }
@@ -94,10 +159,12 @@ public class GestionnaireCommunaute {
         return pas;
     }
 
+    /** @return l'instant de la prochaine heure à simuler */
     public LocalDateTime getInstantCourant() {
         return instantCourant;
     }
 
+    /** @return les bilans énergétiques, un par heure simulée, dans l'ordre (non modifiable) */
     public List<BilanHoraire> getHistBilans() {
         return Collections.unmodifiableList(histBilans);
     }
@@ -113,19 +180,21 @@ public class GestionnaireCommunaute {
         }
     }
 
+    /** Somme des sources du membre, hors stockages et voitures, en kWh. */
     private double calculerProduction(MembreCommunaute membre) {
         double production = 0.0;
-        for (Producteur producteur : membre.getEquipementsParType(Producteur.class)) {
+        for (Producteur producteur : membre.getEquipementsParType(SourceProduction.class)) {
             production += producteur.produireEnergie(instantCourant);
 
         }
         return production;
     }
 
+    /** Somme des appareils du membre, hors stockages et voitures, en kWh. */
     private double calculerConsommation(MembreCommunaute membre) {
         double consommation = 0.0;
         // Consommation : un seul appel par équipement.
-        for (Consommateur consommateur : membre.getEquipementsParType(Consommateur.class)) {
+        for (Consommateur consommateur : membre.getEquipementsParType(SourceConsommation.class)) {
             consommation += consommateur.consommerEnergie(instantCourant);
         }
 
@@ -133,10 +202,109 @@ public class GestionnaireCommunaute {
 
     }
 
+    /** Énergie totale chargée et déchargée par des stockages, côté réseau, en kWh. */
+    private record FluxStockage(double charge, double decharge) {
+    }
+
     /**
-     * Simule une heure complète : production, consommation et marché.
+     * Charge les batteries avec un excédent ({@code ecart > 0}) ou les décharge pour
+     * couvrir un déficit. Chaque batterie traite ce que les précédentes ont laissé.
+     */
+    private FluxStockage piloterBatteries(List<Batterie> batteries, double ecart) {
+        double charge = 0.0;
+        double decharge = 0.0;
+
+        for (Batterie batterie : batteries) {
+            if (ecart > 0) {
+                double stockee = batterie.stocker(ecart);
+                charge += stockee;
+                ecart -= stockee;
+            } else if (ecart < 0) {
+                double destockee = batterie.destocker(-ecart);
+                decharge += destockee;
+                ecart += destockee;
+            } else {
+                break;
+            }
+        }
+
+        return new FluxStockage(charge, decharge);
+    }
+
+    /**
+     * Répercute les flux communautaires sur les bilans restants : la charge est prise
+     * aux membres en excédent, la décharge est rendue aux membres en déficit, au prorata
+     * de leur part.
+     */
+    private void repartir(Map<MembreCommunaute, BilanMembre> bilans, FluxStockage flux) {
+        if (flux.charge() == 0 && flux.decharge() == 0) {
+            return;
+        }
+
+        double sommeExcedents = 0.0;
+        double sommeDeficits = 0.0;
+        for (BilanMembre bilan : bilans.values()) {
+            double restant = bilan.bilanRestant();
+            if (restant > 0) {
+                sommeExcedents += restant;
+            } else if (restant < 0) {
+                sommeDeficits += restant;
+            }
+        }
+
+        for (Map.Entry<MembreCommunaute, BilanMembre> entree : bilans.entrySet()) {
+            BilanMembre b = entree.getValue();
+            double restant = b.bilanRestant();
+            double nouveauRestant = restant;
+
+            if (flux.charge() > 0 && restant > 0) {
+                nouveauRestant = restant - flux.charge() * restant / sommeExcedents;
+            } else if (flux.decharge() > 0 && restant < 0) {
+                nouveauRestant = restant + flux.decharge() * restant / sommeDeficits;
+            }
+
+            if (nouveauRestant != restant) {
+                entree.setValue(new BilanMembre(
+                        b.production(),
+                        b.consommation(),
+                        b.charge(),
+                        b.decharge(),
+                        nouveauRestant));
+            }
+        }
+    }
+
+    /**
+     * Charge ou décharge les voitures du membre. Une voiture sous sa réserve se charge en
+     * priorité, même si le membre est en déficit. Un seul appel par voiture et par heure,
+     * pour respecter sa puissance maximale.
+     */
+    private FluxStockage piloterVoitures(MembreCommunaute membre, double ecart) {
+        double charge = 0.0;
+        double decharge = 0.0;
+
+        for (VehiculeElectriqueV2G voiture : membre.getEquipementsParType(VehiculeElectriqueV2G.class)) {
+            double besoinReserve = voiture.besoinReserve();
+
+            if (besoinReserve > 0 || ecart > 0) {
+                double chargee = voiture.charger(instantCourant, Math.max(besoinReserve, ecart));
+                charge += chargee;
+                ecart -= chargee;
+            } else if (ecart < 0) {
+                double injectee = voiture.injecter(instantCourant, -ecart);
+                decharge += injectee;
+                ecart += injectee;
+            }
+        }
+
+        return new FluxStockage(charge, decharge);
+    }
+
+    /**
+     * Simule une heure complète, dans l'ordre décrit en tête de classe.
      */
     private void simulerHeure() {
+        profilMeteo.appliquer(instantCourant, zoneReseau.getFacteursEnvironnementaux());
 
         Map<MembreCommunaute, BilanMembre> bilans = new LinkedHashMap<>();
 
@@ -147,23 +315,37 @@ public class GestionnaireCommunaute {
             // Historique du membre : consommation en premier.
             membre.ajouterHistorique(instantCourant, consommation, production);
 
-            // Bilan énergétique individuel, sans stockage ni V2G.
-            double bilanRestant = production - consommation;
+            double ecart = production - consommation;
+            FluxStockage fluxVoitures = piloterVoitures(membre, ecart);
+            ecart = ecart - fluxVoitures.charge() + fluxVoitures.decharge();
+            FluxStockage fluxBatteries = piloterBatteries(
+                    membre.getEquipementsParType(Batterie.class), ecart);
+
+            double charge = fluxVoitures.charge() + fluxBatteries.charge();
+            double decharge = fluxVoitures.decharge() + fluxBatteries.decharge();
+            double bilanRestant = production - consommation - charge + decharge;
 
             bilans.put(membre, new BilanMembre(
                     production,
                     consommation,
-                    0.0,
-                    0.0,
+                    charge,
+                    decharge,
                     bilanRestant));
         }
 
+        // Pilotage des batteries communautaires sur le solde global.
+        double soldeGlobal = 0.0;
+        for (BilanMembre bilanMembre : bilans.values()) {
+            soldeGlobal += bilanMembre.bilanRestant();
+        }
+        FluxStockage fluxCommunautaire = piloterBatteries(batteriesCommunautaires, soldeGlobal);
+        repartir(bilans, fluxCommunautaire);
         // Construction du bilan communautaire.
         BilanHoraire bilan = new BilanHoraire(
                 instantCourant,
                 bilans,
-                0.0,
-                0.0);
+                fluxCommunautaire.charge(),
+                fluxCommunautaire.decharge());
 
         // Exécution du marché.
         ResultatMarcheHoraire resultat = etapeMarche.executer(bilan, zoneReseau);

@@ -25,12 +25,11 @@ import java.time.LocalDateTime;
  *       permet au gestionnaire de recharger en priorité un véhicule sous sa réserve
  *       avant son départ.</li>
  *   <li><b>Décision</b> : le véhicule ne choisit pas entre charger et injecter ; c'est
- *       le gestionnaire de la communauté qui appelle {@link #consommerEnergie} ou
- *       {@link #produireEnergie}.</li>
+ *       le gestionnaire de la communauté qui appelle {@link #charger} ou
+ *       {@link #injecter}, avec la quantité voulue.</li>
  * </ul>
- * <b>Effet de bord :</b> le départ est détecté dans {@code produireEnergie} et
- * {@code consommerEnergie}. Tant qu'aucune des deux n'a été appelée après l'heure de
- * départ, {@link #estActif()} renvoie encore {@code true}.
+ * <b>Effet de bord :</b> le départ est détecté lors d'une charge ou d'une injection. Tant
+ * qu'aucune des deux n'a été demandée après l'heure de départ, {@link #estActif()} renvoie encore {@code true}.
  * <p>
  * <b>Cas limite :</b> si l'usure fait passer la capacité effective sous la réserve
  * minimale, la réserve ne peut plus être atteinte.
@@ -103,16 +102,7 @@ public class VehiculeElectriqueV2G extends Stockage implements Producteur, Conso
      */
     @Override
     public double produireEnergie(LocalDateTime instant) {
-
-        verifierDepart(instant);
-        if (!actif) {
-            return 0;
-        }
-
-        double energieDisponible = Math.max(0, getEtatCharge() - reserveMin);
-        double energieLivrable = energieDisponible * getRendement();
-
-        return destocker(energieLivrable);
+        return injecter(instant, Double.MAX_VALUE);
     }
 
     /**
@@ -138,13 +128,7 @@ public class VehiculeElectriqueV2G extends Stockage implements Producteur, Conso
      */
     @Override
     public double consommerEnergie(LocalDateTime instant) {
-        verifierDepart(instant);
-
-        if (!actif) {
-            return 0;
-        }
-
-        return stocker(besoinEnergie());
+        return charger(instant, besoinEnergie());
     }
 
     /**
@@ -219,5 +203,43 @@ public class VehiculeElectriqueV2G extends Stockage implements Producteur, Conso
         return Math.max(
                 0,
                 (reserveMin - getEtatCharge()) / getRendement());
+    }
+
+    // --- Pilotage par le gestionnaire (quantité limitée) ---
+
+    /**
+     * Injecte dans le réseau, sur une heure, au plus la quantité demandée, sans
+     * descendre sous la réserve minimale ni dépasser la puissance maximale.
+     *
+     * @param instant  instant de simulation (sert à détecter le départ)
+     * @param quantite énergie demandée par le réseau, en kWh, positive ou nulle
+     * @return l'énergie livrée au réseau, en kWh (0 si le véhicule est débranché ou
+     *         sous sa réserve)
+     */
+    public double injecter(LocalDateTime instant, double quantite) {
+        verifierDepart(instant);
+        if (!actif) {
+            return 0;
+        }
+        double energieDisponible = Math.max(0, getEtatCharge() - reserveMin);
+        double energieLivrable = energieDisponible * getRendement();
+
+        return destocker(Math.min(energieLivrable, quantite));
+    }
+
+    /**
+     * Charge le véhicule, sur une heure, avec au plus la quantité proposée, dans la
+     * limite de la puissance maximale et de la place restante.
+     *
+     * @param instant  instant de simulation (sert à détecter le départ)
+     * @param quantite énergie proposée par le réseau, en kWh, positive ou nulle
+     * @return l'énergie prise au réseau, en kWh (0 si le véhicule est débranché)
+     */
+    public double charger(LocalDateTime instant, double quantite) {
+        verifierDepart(instant);
+        if (!actif) {
+            return 0;
+        }
+        return stocker(quantite);
     }
 }

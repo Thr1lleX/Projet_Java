@@ -176,4 +176,57 @@ class VehiculeElectriqueV2GTest {
     void reprogrammerNullRefuse() {
         assertThrows(IllegalArgumentException.class, () -> vehicule(1).reprogrammer(null));
     }
+
+    // --- Quantité limitée (rendement 0,8 : 5 h de charge = 28 kWh en batterie) ---
+
+    @Test
+    @DisplayName("injecter livre exactement la quantité demandée au réseau")
+    void injecterLivreLaQuantiteDemandee() {
+        VehiculeElectriqueV2G ve = vehicule(0.8);
+        charger(ve, 5);
+        assertEquals(2.0, ve.injecter(SOIR.plusHours(6), 2), DELTA);
+        assertEquals(25.5, ve.getEtatCharge(), DELTA); // 28 - 2 / 0,8
+    }
+
+    @Test
+    @DisplayName("injecter ne descend pas sous la réserve")
+    void injecterRespecteLaReserve() {
+        VehiculeElectriqueV2G ve = vehicule(0.8);
+        charger(ve, 5);
+        assertEquals(6.4, ve.injecter(SOIR.plusHours(6), 7), DELTA); // (28 - 20) × 0,8
+        assertEquals(20.0, ve.getEtatCharge(), DELTA);
+    }
+
+    @Test
+    @DisplayName("injecter sous la réserve : 0, sans exception")
+    void injecterSousLaReserve() {
+        VehiculeElectriqueV2G ve = vehicule(1);
+        charger(ve, 1);
+        assertEquals(0.0, ve.injecter(SOIR.plusHours(2), 2), DELTA);
+        assertEquals(7.0, ve.getEtatCharge(), DELTA);
+    }
+
+    @Test
+    @DisplayName("charger prend exactement la quantité proposée")
+    void chargerPrendLaQuantiteProposee() {
+        VehiculeElectriqueV2G ve = vehicule(0.8);
+        ve.activer();
+        assertEquals(2.0, ve.charger(SOIR, 2), DELTA);
+        assertEquals(1.6, ve.getEtatCharge(), DELTA);
+    }
+
+    @Test
+    @DisplayName("Débranché ou parti : ni charger ni injecter")
+    void debrancheOuPartiNiChargerNiInjecter() {
+        VehiculeElectriqueV2G ve = vehicule(1);
+        charger(ve, 4); // 28 kWh
+        ve.desactiver();
+        assertEquals(0.0, ve.charger(SOIR.plusHours(5), 2), DELTA);
+        assertEquals(0.0, ve.injecter(SOIR.plusHours(5), 2), DELTA);
+
+        ve.activer();
+        ve.reprogrammer(DEPART);
+        assertEquals(0.0, ve.injecter(DEPART, 2), DELTA);
+        assertFalse(ve.estActif());
+    }
 }
