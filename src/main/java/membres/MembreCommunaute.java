@@ -20,16 +20,34 @@ import java.util.UUID;
 /** Membre de la communauté : compte, contrat, équipements, historiques et négociation. */
 public abstract class MembreCommunaute implements Negociable {
 
+    /** Identifiant unique, généré à la création. */
     private final UUID id;
+    /** Emplacement dans le réseau. */
     private final Position position;
+    /** Contrat d'énergie en cours. */
     private Contrat contrat;
+    /** Solde du compte, en euros. */
     private double solde;
-    private final double seuilDecouvert; // plancher du solde (<= 0)
+    /** Plancher du solde, en euros, négatif ou nul. */
+    private final double seuilDecouvert;
+    /** Consommation par instant, en kWh, triée par date. */
     private final Map<LocalDateTime, Double> histConso = new TreeMap<>();
+    /** Production par instant, en kWh, triée par date. */
     private final Map<LocalDateTime, Double> histProd = new TreeMap<>();
+    /** Équipements du membre. */
     private final List<Equipement> equipements = new ArrayList<>();
+    /** Offres proposées par le membre et non retirées. */
     private final List<Offre> offresActives = new ArrayList<>();
 
+    /**
+     * Crée un membre sans équipement ni historique.
+     *
+     * @param position       emplacement dans le réseau
+     * @param contrat        contrat d'énergie
+     * @param soldeInitial   solde de départ en euros, au moins égal au seuil
+     * @param seuilDecouvert plancher du solde en euros, négatif ou nul
+     * @throws IllegalArgumentException si un paramètre est absent ou hors limites
+     */
     protected MembreCommunaute(Position position, Contrat contrat, double soldeInitial, double seuilDecouvert) {
         if (position == null || contrat == null) {
             throw new IllegalArgumentException("Position et contrat obligatoires");
@@ -45,19 +63,36 @@ public abstract class MembreCommunaute implements Negociable {
         this.seuilDecouvert = seuilDecouvert;
     }
 
+    /** {@return l'identifiant du membre} */
     public UUID getId() { return id; }
+
+    /** {@return l'emplacement du membre dans le réseau} */
     public Position getPosition() { return position; }
+
+    /** {@return le contrat en cours} */
     public Contrat getContrat() { return contrat; }
+
+    /** {@return le solde du compte, en euros} */
     public double getSolde() { return solde; }
+
+    /** {@return le plancher du solde, en euros} */
     public double getSeuilDecouvert() { return seuilDecouvert; }
 
+    /**
+     * Remplace le contrat en cours.
+     *
+     * @param contrat nouveau contrat
+     * @throws IllegalArgumentException si le contrat est nul
+     */
     public void setContrat(Contrat contrat) {
         if (contrat == null) throw new IllegalArgumentException("Contrat obligatoire");
         this.contrat = contrat;
     }
 
     /**
-     * Applique une variation au solde (négative pour un débit).
+     * Applique une variation au solde.
+     *
+     * @param delta variation en euros, négative pour un débit
      * @throws SoldeInsuffisantException si le nouveau solde passerait sous le seuil de découvert
      */
     public void mettreAJourSolde(double delta) throws SoldeInsuffisantException {
@@ -67,7 +102,15 @@ public abstract class MembreCommunaute implements Negociable {
         solde += delta;
     }
 
-    /** Enregistre consommation et production (kWh >= 0) pour un instant. */
+    /**
+     * Enregistre la consommation et la production d'un instant. Deux enregistrements au même
+     * instant s'additionnent.
+     *
+     * @param instant      instant simulé
+     * @param consommation énergie consommée en kWh, positive ou nulle
+     * @param production   énergie produite en kWh, positive ou nulle
+     * @throws IllegalArgumentException si l'instant est nul ou si une valeur est négative
+     */
     public void ajouterHistorique(LocalDateTime instant, double consommation, double production) {
         if (instant == null) throw new IllegalArgumentException("Instant obligatoire");
         if (consommation < 0 || production < 0) {
@@ -77,18 +120,35 @@ public abstract class MembreCommunaute implements Negociable {
         histProd.merge(instant, production, Double::sum);
     }
 
+    /** {@return la consommation par instant, en kWh (non modifiable)} */
     public Map<LocalDateTime, Double> getHistConso() { return Collections.unmodifiableMap(histConso); }
+
+    /** {@return la production par instant, en kWh (non modifiable)} */
     public Map<LocalDateTime, Double> getHistProd() { return Collections.unmodifiableMap(histProd); }
 
     // ---- équipements ----
+    /**
+     * Ajoute un équipement au membre.
+     *
+     * @param equipement équipement à ajouter
+     * @throws IllegalArgumentException si l'équipement est nul
+     */
     public void ajouterEquipement(Equipement equipement) {
         if (equipement == null) throw new IllegalArgumentException("Équipement obligatoire");
         equipements.add(equipement);
     }
 
+    /** {@return les équipements du membre (non modifiable)} */
     public List<Equipement> getEquipements() { return Collections.unmodifiableList(equipements); }
 
-    /** @return les équipements de ce type (classe ou interface), ex. {@code Producteur.class} */
+    /**
+     * Filtre les équipements par type, classe ou interface, par exemple
+     * {@code Producteur.class}.
+     *
+     * @param type type recherché
+     * @param <T>  type des équipements renvoyés
+     * @return les équipements de ce type, dans l'ordre d'ajout
+     */
     public <T> List<T> getEquipementsParType(Class<T> type) {
         List<T> resultat = new ArrayList<>();
         for (Equipement e : equipements) {
@@ -132,7 +192,7 @@ public abstract class MembreCommunaute implements Negociable {
         }
     }
 
-    /** @return les offres proposées, ni retirées ni épuisées (liste non modifiable) */
+    /** {@return les offres proposées, ni retirées ni épuisées (liste non modifiable)} */
     public List<Offre> getOffresActives() {
         return offresActives.stream().filter(offre -> !offre.estEpuisee()).toList();
     }

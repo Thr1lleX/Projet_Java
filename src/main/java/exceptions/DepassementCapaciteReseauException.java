@@ -8,10 +8,14 @@ package exceptions;
  */
 public class DepassementCapaciteReseauException extends EnergieException {
 
+    /** Flux demandé, en kWh. */
     private final double flux;
+    /** Capacité encore libre pendant le pas de temps, en kWh. */
     private final double capaciteDisponible;
 
     /**
+     * Crée l'exception.
+     *
      * @param flux               flux demandé (kWh)
      * @param capaciteDisponible capacité encore libre pendant ce pas de temps (kWh)
      */
@@ -21,9 +25,9 @@ public class DepassementCapaciteReseauException extends EnergieException {
         this.capaciteDisponible = capaciteDisponible;
     }
 
-    /** @return flux demandé (kWh) */
+    /** {@return flux demandé (kWh)} */
     public double getFlux() { return flux; }
     
-    /** @return capacité encore libre pendant ce pas de temps (kWh) */
+    /** {@return capacité encore libre pendant ce pas de temps (kWh)} */
     public double getCapaciteDisponible() { return capaciteDisponible; }
 }

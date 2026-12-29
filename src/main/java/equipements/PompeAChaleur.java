@@ -73,13 +73,13 @@ public class PompeAChaleur extends ApplianceProgrammable {
 
     }
 
-    /** @return puissance thermique nécessaire au logement (kW) */
+    /** {@return puissance thermique nécessaire au logement (kW)} */
     private double puissanceThermique() {
         double T_ext = getFacteursEnvironnementaux().getTemperature();
         return kLogement * Math.max(0, temperatureConsigne - T_ext);
     }
 
-    /** @return COP à la température extérieure courante, au moins 1 */
+    /** {@return COP à la température extérieure courante, au moins 1} */
     private double cop() {
         double T_ext = getFacteursEnvironnementaux().getTemperature();
         return Math.max(1, copReference + a * (T_ext - temperatureReference));

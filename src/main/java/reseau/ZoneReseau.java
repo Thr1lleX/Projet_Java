@@ -16,13 +16,27 @@ public class ZoneReseau {
      */
     public static final double TOLERANCE_KWH = 1e-9;
 
-    private final double capaciteMaxTransit; // kWh par pas de temps
-    private final double coefPertes;         // pertes par km, dans [0 ; 1]
+    /** Énergie maximale en transit par pas de temps, en kWh. */
+    private final double capaciteMaxTransit;
+    /** Part d'énergie perdue par km, dans [0 ; 1]. */
+    private final double coefPertes;
+    /** Météo de la zone. */
     private final ConditionsEnvironnementales conditions;
+    /** Historique des alertes, dans l'ordre d'émission. */
     private final List<AlerteReseau> alertes = new ArrayList<>();
-    private LocalDateTime instantFlux;       // pas de temps auquel se rapporte fluxCumule
-    private double fluxCumule;               // kWh déjà transités pendant ce pas
+    /** Pas de temps auquel se rapporte {@link #fluxCumule}, {@code null} au départ. */
+    private LocalDateTime instantFlux;
+    /** Énergie déjà transitée pendant ce pas de temps, en kWh. */
+    private double fluxCumule;
 
+    /**
+     * Crée une zone sans alerte ni flux.
+     *
+     * @param capaciteMaxTransit énergie maximale en transit par pas de temps (kWh), strictement positive
+     * @param coefPertes         part d'énergie perdue par km, dans [0 ; 1]
+     * @param conditions         météo de la zone
+     * @throws IllegalArgumentException si un paramètre est absent ou hors limites
+     */
     public ZoneReseau(double capaciteMaxTransit, double coefPertes,
                       ConditionsEnvironnementales conditions) {
         if (capaciteMaxTransit <= 0) throw new IllegalArgumentException("Capacité > 0 requise");
@@ -33,14 +47,25 @@ public class ZoneReseau {
         this.conditions = conditions;
     }
 
+    /** {@return l'énergie maximale en transit par pas de temps, en kWh} */
     public double getCapaciteMaxTransit() { return capaciteMaxTransit; }
+
+    /** {@return la part d'énergie perdue par km} */
     public double getCoefPertes() { return coefPertes; }
+
+    /** {@return l'historique des alertes (non modifiable)} */
     public List<AlerteReseau> getAlertes() { return Collections.unmodifiableList(alertes); }
 
-    /** @return conditions environnementales de la zone (ensoleillement, vent, température) */
+    /** {@return conditions environnementales de la zone (ensoleillement, vent, température)} */
     public ConditionsEnvironnementales getFacteursEnvironnementaux() { return conditions; }
 
-    /** @return fraction d'énergie perdue, proportionnelle à la distance (km) et bornée à 1 */
+    /**
+     * Calcule la part d'énergie perdue en ligne, proportionnelle à la distance.
+     *
+     * @param distance distance parcourue, en km
+     * @return fraction d'énergie perdue, dans [0 ; 1]
+     * @throws IllegalArgumentException si la distance est négative
+     */
     public double calculerPertes(double distance) {
         if (distance < 0) throw new IllegalArgumentException("Distance négative interdite");
         return Math.min(1.0, coefPertes * distance);

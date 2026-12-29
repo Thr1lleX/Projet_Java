@@ -14,18 +14,39 @@ import java.util.Map;
  */
 public final class BilanHoraire {
 
+    /** Début de l'heure décrite. */
     private final LocalDateTime instant;
+    /** Bilan de chaque membre, dans l'ordre fourni à la construction. */
     private final Map<MembreCommunaute, BilanMembre> bilansParMembre;
+    /** Énergie prise par les batteries communautaires, en kWh. */
     private final double chargeCommunautaire;
+    /** Énergie rendue par les batteries communautaires, en kWh. */
     private final double dechargeCommunautaire;
 
-    /** Constructeur historique, conservé pour compatibilité. */
+    /**
+     * Crée un bilan sans flux de batterie communautaire.
+     *
+     * @param instant         début de l'heure décrite
+     * @param bilansParMembre bilan de chaque membre
+     * @throws IllegalArgumentException dans les mêmes cas que le constructeur complet
+     */
     public BilanHoraire(LocalDateTime instant,
             Map<MembreCommunaute, BilanMembre> bilansParMembre) {
         this(instant, bilansParMembre, 0, 0);
     }
 
-    /** Nouveau constructeur avec les charges et décharges communautaires (kWh). */
+    /**
+     * Crée un bilan et vérifie sa cohérence : sur l'ensemble des membres, la somme des bilans
+     * restants vaut production − consommation − charge + décharge, moins la charge et plus la
+     * décharge communautaires, à {@link ZoneReseau#TOLERANCE_KWH} près.
+     *
+     * @param instant               début de l'heure décrite
+     * @param bilansParMembre       bilan de chaque membre
+     * @param chargeCommunautaire   énergie prise par les batteries communautaires (kWh, positive ou nulle)
+     * @param dechargeCommunautaire énergie rendue par les batteries communautaires (kWh, positive ou nulle)
+     * @throws IllegalArgumentException si un paramètre est absent, hors limites, ou si les bilans
+     *                                  restants sont incohérents avec les flux
+     */
     public BilanHoraire(LocalDateTime instant,
             Map<MembreCommunaute, BilanMembre> bilansParMembre,
             double chargeCommunautaire,
@@ -76,21 +97,22 @@ public final class BilanHoraire {
         this.dechargeCommunautaire = dechargeCommunautaire;
     }
 
+    /** {@return le début de l'heure décrite} */
     public LocalDateTime getInstant() {
         return instant;
     }
 
-    /** Map ordonnée suivant l'ordre fourni à la construction, non modifiable. */
+    /** {@return le bilan de chaque membre, dans l'ordre fourni à la construction (non modifiable)} */
     public Map<MembreCommunaute, BilanMembre> getBilansParMembre() {
         return bilansParMembre;
     }
 
-    /** Énergie chargée par le système communautaire (kWh). */
+    /** {@return l'énergie prise par les batteries communautaires, en kWh} */
     public double getChargeCommunautaire() {
         return chargeCommunautaire;
     }
 
-    /** Énergie déchargée par le système communautaire (kWh). */
+    /** {@return l'énergie rendue par les batteries communautaires, en kWh} */
     public double getDechargeCommunautaire() {
         return dechargeCommunautaire;
     }

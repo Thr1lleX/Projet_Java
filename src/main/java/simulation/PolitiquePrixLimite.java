@@ -11,7 +11,11 @@ public interface PolitiquePrixLimite {
 
     /**
      * Calcule le prix limite applicable au membre à l'instant indiqué.
-     * @throws ContratInvalideException si le contrat du membre n'est plus valide
+     *
+     * @param membre  membre qui émet l'offre
+     * @param instant instant simulé
+     * @return prix limite, en €/kWh
+     * @throws ContratInvalideException si le contrat du membre n'est pas valide
      */
     double calculerPrixLimite(MembreCommunaute membre, LocalDateTime instant)
             throws ContratInvalideException;
