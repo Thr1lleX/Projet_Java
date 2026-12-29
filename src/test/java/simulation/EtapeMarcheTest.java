@@ -47,8 +47,8 @@ class EtapeMarcheTest {
         EtapeMarche etape = new EtapeMarche(marche);
 
         ResultatMarcheHoraire resultat = etape.executer(
-                bilan(vendeur, new BilanMembre(5, 1, 0, 0, 2),
-                        acheteur, new BilanMembre(1, 4, 0, 0, -2)), zone(10));
+                bilan(vendeur, new BilanMembre(5, 3, 0, 0, 2),
+                        acheteur, new BilanMembre(2, 4, 0, 0, -2)), zone(10));
 
         assertEquals(INSTANT, resultat.getInstant());
         assertEquals(1, resultat.getTransactions().size());
