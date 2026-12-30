@@ -173,7 +173,7 @@ public class MarcheEnergie {
 
         /** {@return transaction PROPOSEE portant sur l'énergie livrée} */
         Transaction proposer(double injection, LocalDateTime instant) {
-            return new Transaction(instant, livraison(injection), prix,
+            return new Transaction(instant, livraison(injection), injection, prix,
                     vente.getMembreEmetteur(), achat.getMembreEmetteur());
         }
     }

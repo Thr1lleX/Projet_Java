@@ -10,6 +10,8 @@ public class Transaction {
     private final LocalDateTime horodatage;
     /** Énergie livrée à l'acheteur, en kWh. */
     private final double quantite;
+    /** Énergie injectée par le vendeur, pertes réseau comprises, en kWh. */
+    private final double quantiteInjectee;
     /** Prix unitaire, en €/kWh. */
     private final double prix;
     /** Membre qui vend. */
@@ -31,17 +33,36 @@ public class Transaction {
      */
     public Transaction(LocalDateTime horodatage, double quantite, double prix,
                        MembreCommunaute vendeur, MembreCommunaute acheteur) {
+        this(horodatage, quantite, quantite, prix, vendeur, acheteur);
+    }
+
+    /**
+     * Crée une transaction en distinguant l'énergie livrée de l'énergie injectée.
+     *
+     * @param horodatage instant simulé de l'échange
+     * @param quantite énergie livrée en kWh, strictement positive
+     * @param quantiteInjectee énergie injectée en kWh, au moins égale à la quantité livrée
+     * @param prix prix unitaire en €/kWh livré, positif ou nul
+     * @param vendeur membre qui vend
+     * @param acheteur membre qui achète, différent du vendeur
+     * @throws IllegalArgumentException si un paramètre est absent ou hors limites
+     */
+    public Transaction(LocalDateTime horodatage, double quantite, double quantiteInjectee,
+                       double prix, MembreCommunaute vendeur, MembreCommunaute acheteur) {
         if (horodatage == null || vendeur == null || acheteur == null) {
             throw new IllegalArgumentException("Horodatage, vendeur et acheteur obligatoires");
         }
-        if (quantite <= 0 || prix < 0) {
-            throw new IllegalArgumentException("Quantité > 0 et prix >= 0 requis");
+        if (quantite <= 0 || quantiteInjectee < quantite || prix < 0
+                || !Double.isFinite(quantite) || !Double.isFinite(quantiteInjectee)
+                || !Double.isFinite(prix)) {
+            throw new IllegalArgumentException("Quantités finies, injectée >= livrée > 0 et prix >= 0 requis");
         }
         if (vendeur.equals(acheteur)) {
             throw new IllegalArgumentException("Vendeur et acheteur doivent être différents");
         }
         this.horodatage = horodatage;
         this.quantite = quantite;
+        this.quantiteInjectee = quantiteInjectee;
         this.prix = prix;
         this.vendeur = vendeur;
         this.acheteur = acheteur;
@@ -53,6 +74,9 @@ public class Transaction {
 
     /** {@return l'énergie livrée à l'acheteur, en kWh} */
     public double getQuantite() { return quantite; }
+
+    /** {@return l'énergie injectée par le vendeur, pertes réseau comprises, en kWh} */
+    public double getQuantiteInjectee() { return quantiteInjectee; }
 
     /** {@return le prix unitaire, en €/kWh} */
     public double getPrix() { return prix; }
