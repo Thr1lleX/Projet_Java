@@ -1,0 +1,117 @@
+package console;
+
+import membres.MembreCommunaute;
+import simulation.GestionnaireCommunaute;
+import simulation.ScenarioDemonstration;
+import simulation.PasDeTemps;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Simulation en cours dans la console, et nom de chaque membre. Le noyau métier
+ * n'identifie un membre que par un UUID, impossible à saisir.
+ * <p>
+ * Une session contient toujours une simulation : le scénario de démonstration
+ * au départ.
+ */
+public final class Session {
+
+    /** Gestionnaire de la simulation en cours. */
+    private GestionnaireCommunaute gestionnaire;
+    /** Fait avancer la simulation en cours d'une heure. */
+    private Runnable avancement;
+    /** Nom de chaque membre, dans l'ordre d'ajout. */
+    private final Map<MembreCommunaute, String> noms = new LinkedHashMap<>();
+
+    /** Crée une session sur le scénario de démonstration. */
+    public Session() {
+        chargerScenario();
+    }
+
+    /** Remplace la simulation en cours par un scénario de démonstration neuf. */
+    public void chargerScenario() {
+        ScenarioDemonstration scenario = new ScenarioDemonstration();
+        this.gestionnaire = scenario.getGestionnaire();
+        this.avancement = scenario::simulerHeure;
+        // gestion des noms
+        noms.clear();
+        noms.put(scenario.getMaisonSolaire(), "Maison solaire");
+        noms.put(scenario.getFamille(), "Famille");
+        noms.put(scenario.getAtelier(), "Atelier");
+    }
+
+    /**
+     * Remplace la simulation en cours par une communauté sans membre.
+     *
+     * @param nouveau gestionnaire sans membre, au pas d'une heure
+     * @throws IllegalArgumentException si le gestionnaire est nul, contient déjà
+     *                                  des membres ou n'avance pas d'une heure
+     *                                  à la fois
+     */
+    public void demarrer(GestionnaireCommunaute nouveau) {
+        if (nouveau == null) {
+            throw new IllegalArgumentException("Gestionnaire obligatoire");
+        }
+        if (!nouveau.getMembres().isEmpty()) {
+            throw new IllegalArgumentException("Le gestionnaire ne doit contenir aucun membre");
+        }
+        if (nouveau.getPas() != PasDeTemps.HEURE) {
+            throw new IllegalArgumentException("Le pas de temps doit être d'une heure");
+        }
+
+        this.gestionnaire = nouveau;
+        this.avancement = nouveau::simuler;
+        noms.clear();
+    }
+
+    /**
+     * Ajoute un membre à la simulation en cours.
+     *
+     * @param nom    nom du membre, non vide et pas encore utilisé
+     * @param membre membre à ajouter
+     * @throws IllegalArgumentException si le nom est vide ou déjà pris, ou si le
+     *                                  gestionnaire refuse le membre ; rien n'est
+     *                                  alors ajouté
+     */
+    public void ajouterMembre(String nom, MembreCommunaute membre) {
+
+        if (nom == null || nom.isBlank()) {
+            throw new IllegalArgumentException("Nom de membre obligatoire");
+        }
+        String nomNettoye = nom.trim();
+        if (noms.containsValue(nomNettoye)) {
+            throw new IllegalArgumentException("Nom déjà utilisé : " + nomNettoye);
+        }
+
+        gestionnaire.ajouterMembre(membre);
+        noms.put(membre, nomNettoye);
+
+    }
+
+    /** Fait avancer la simulation en cours d'une heure. */
+    public void avancerUneHeure() {
+        avancement.run();
+    }
+
+    /**
+     * Donne le nom d'un membre.
+     *
+     * @param membre membre de la simulation en cours
+     * @return son nom
+     * @throws IllegalArgumentException si le membre n'est pas dans la simulation en
+     *                                  cours
+     */
+    public String getNom(MembreCommunaute membre) {
+        String nom = noms.get(membre);
+        if (nom == null) {
+            throw new IllegalArgumentException("Membre absent de la simulation en cours");
+        }
+        return nom;
+    }
+
+    /** {@return le gestionnaire de la simulation en cours} */
+    public GestionnaireCommunaute getGestionnaire() {
+        return gestionnaire;
+    }
+}
