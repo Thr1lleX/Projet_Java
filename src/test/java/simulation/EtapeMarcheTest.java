@@ -79,7 +79,7 @@ class EtapeMarcheTest {
     }
 
     @Test
-    void gardeLesResidusEnCasDeRejetReseauEtRetourneLalerteDuCycle() {
+    void reduitLechangeALaCapaciteReseauEtRetourneLalerteDuCycle() {
         MembreCommunaute vendeur = membre(0, 0.10, LocalDate.of(2026, 12, 31));
         MembreCommunaute acheteur = membre(0, 0.30, LocalDate.of(2026, 12, 31));
         EtapeMarche etape = new EtapeMarche(
@@ -89,10 +89,11 @@ class EtapeMarcheTest {
                 bilan(vendeur, new BilanMembre(2, 0, 0, 0, 2),
                         acheteur, new BilanMembre(0, 2, 0, 0, -2)), zone(1));
 
-        assertEquals(StatutTransaction.REJETEE_RESEAU, resultat.getTransactions().getFirst().getStatut());
+        assertEquals(StatutTransaction.EXECUTEE, resultat.getTransactions().getFirst().getStatut());
+        assertEquals(1, resultat.getTransactions().getFirst().getQuantite(), 1e-9);
         assertEquals(1, resultat.getAlertes().size());
-        assertEquals(2, resultat.getExcedentsNonVendus().get(vendeur), 1e-9);
-        assertEquals(2, resultat.getDeficitsNonCouverts().get(acheteur), 1e-9);
+        assertEquals(1, resultat.getExcedentsNonVendus().get(vendeur), 1e-9);
+        assertEquals(1, resultat.getDeficitsNonCouverts().get(acheteur), 1e-9);
     }
 
     @Test
