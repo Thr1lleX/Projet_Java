@@ -45,18 +45,19 @@
 - **Les fausses erreurs de l'IDE** (« import reseau cannot be resolved ») : l'extension Java n'a pas importé le projet Maven. Solution : *Java: Clean Java Language Server Workspace*. Maven, lui, compile sans problème.
 - **Les fichiers non enregistrés** : Rail-âne oublie souvent d'enregistrer. Activer *File → Auto Save*.
 - **Les fins de ligne** : les fichiers sont en CRLF. `.gitattributes` force LF pour `mvnw` et CRLF pour `*.cmd`.
-- **Les paquets** sont en minuscules : `contrats`, `equipements`, `exceptions`, `interfaces`, `marche`, `membres`, `reseau`, `simulation`. `Main` est dans le paquet par défaut.
+- **Les paquets** sont en minuscules : `contrats`, `equipements`, `exceptions`, `interfaces`, `marche`, `membres`, `reseau`, `simulation`, `console`. `Main` est dans le paquet par défaut.
 
 ### 1.3 Les branches (stratégie : une branche par partie, empilées sur le Sprint 0)
 | Branche | Contenu | État au 30/12 |
 |---|---|---|
-| `main` | Tout ce qui est fusionné | PR #1 à #10 fusionnées |
+| `main` | Tout ce qui est fusionné | PR #1 à #12 fusionnées |
 | `sprint0-fondations`, `sprint1-production`, `sprint1-stockage`, `sprint1-consommation` | Sprints 0 et 1 (Rail-âne) | Fusionnées le 28/12 |
 | `RaphPrt-sprint1-reseau-marche`, `RaphPrt-marche-reseau-2` | Marché, réseau, contrats et leurs tests (RaphPrt) | Fusionnées le 28/12 |
 | `mateo-simulation` | Étape de marché et bilans (Mat-rgb66) | Fusionnée le 28/12 |
 | `mateo-simulation-sprint2` | Marché, indicateurs, suggestions de membres, tests et intégration (Mat-rgb66) | Branche de travail active pour le Sprint 2, destinée au push |
 | `sprint2-contrat` | Boucle horaire, stockages, V2G, batterie communautaire, météo (Rail-âne) | Fusionnée le 29/12 (PR #9) |
-| `sprint2-appareils` | Appareils programmables, scénario, Javadoc du projet, suppression de la borne (Rail-âne) | En cours |
+| `sprint2-appareils` | Appareils programmables, scénario, Javadoc du projet, suppression de la borne (Rail-âne) | Fusionnée le 29/12 (PR #10) |
+| `sprint2-console` | Socle de la console (Rail-âne) | Terminée, à fusionner avant de créer `console-creation` et `console-simulation` |
 
 *Les points suivants décrivent la méthode suivie pendant le Sprint 1.*
 - Une PR doit viser `sprint0-fondations` tant que celle-ci n'est pas fusionnée. GitHub la redirige vers `main` à la suppression de la branche.
@@ -83,6 +84,7 @@
 - **Sprint 2, partie énergie** : `GestionnaireCommunaute` (boucle horaire, historiques, batteries, V2G, batterie communautaire, appareils programmables), `ProfilMeteo` et `MeteoJournaliere`, contrôle de cohérence de `BilanHoraire`, `ScenarioDemonstration`.
 - **Sprint 2, partie marché**, par Mat-rgb66 : `EtapeMarche`, `BilanMembre`, `ResultatMarcheHoraire`, `PolitiquePrixLimite`.
 - **Sprint 2, indicateurs et intégration**, par Mat-rgb66 : `IndicateursPerformance` (autoconsommation collective, économies des acheteurs, revenus des vendeurs), `GestionnaireCommunaute.suggererMembre(TypeSuggestion)` (choix selon l’énergie disponible et la distance), tests unitaires et tests d’intégration du parcours gestionnaire → marché → bilans et indicateurs.
+- **Sprint 2, socle de la console** : paquet `console` avec `Saisie` (lectures redemandées tant qu'elles sont invalides), `Session` (simulation en cours, noms des membres), `ActionMenu` (une classe par action) et `MenuPrincipal`. 23 tests. Pour ajouter une fonction : écrire une classe `ActionMenu` et l'inscrire dans `MenuPrincipal.actionsParDefaut()`.
 - **Javadoc de tout le projet**, et suppression de `BornedeRecharge` (section 3.15).
 
 ### 1.6 Ce qui reste à faire
@@ -90,17 +92,19 @@
 
 **Sprint 2, à finir**
 - **Terminés** : indicateurs de performance, suggestion de membre et tests d’intégration du marché avec les bilans produits par le gestionnaire (Mat-rgb66).
-- Interface console, dont les **offres passées à la main** : à cadrer avec le binôme, car `EtapeMarche` ne dépose que les offres issues des bilans.
-- Alerte `PANNE_EQUIPEMENT` : le type existe, mais rien ne la déclenche.
-- Résidu du vendeur dans `EtapeMarche` : l'énergie livrée est soustraite au lieu de l'énergie injectée, donc l'excédent non vendu est surestimé dès qu'il y a des pertes.
+- Interface console, à partir du socle : création (membres, contrats, équipements) sur la branche `console-creation`, simulation et marché sur `console-simulation`, dont les **offres passées à la main**. Décidé le 30/12 : la quantité proposée n'est jamais modifiée ; une offre supérieure à l'énergie disponible est refusée ; une offre sans preneur expire à la fin de l'heure ; le gestionnaire lit `getOffresActives()`. À confirmer : un membre qui a passé une offre manuelle n'a pas d'offre automatique cette heure-là.
+- Alerte `PANNE_EQUIPEMENT` : le type existe, mais rien ne la déclenche. Décidé le 30/12 : elle signale une panne effective d'un équipement, jamais une baisse de production due à la météo.
+- **Corrigés le 30/12** (Mat-rgb66, PR #12) : le résidu du vendeur tient compte de l'énergie injectée, pertes comprises (`Transaction.getQuantiteInjectee()`) ; le déficit d'un membre au contrat invalide est enregistré, donc il ne compte plus comme de l'autoconsommation. Tests de non-régression à écrire.
+- `suggererMembre(EXCEDENT)` peut proposer un membre au contrat expiré, qui ne peut pas échanger : à exclure.
+- Aucune alerte `CONTRAT_EN_DEFAUT` pendant la simulation : `EtapeMarche` écarte le membre avant l'appariement, seul endroit où l'alerte est émise.
 - Regrouper `DUREE_REFERENCE_H`, dupliquée dans `SourceProduction`, `Stockage` et `SourceConsommation` (DRY).
 - `ContratExpireException` n'est plus utilisée (remplacée par `ContratInvalideException`) : à supprimer si l'équipe est d'accord.
 
 **Décision d’équipe prise**
 - **Un échange plus grand que la capacité est réduit** à la quantité transmissible restante ; s’il ne reste aucune capacité, il est rejeté. `EtapeMarcheTest` a été aligné sur cette règle.
 
-**Décision d’équipe encore en attente**
-- **La batterie communautaire** prend et rend l'énergie gratuitement : le garder ou rémunérer les membres ?
+**Décision d’équipe prise le 30/12**
+- **La batterie communautaire** prend et rend l'énergie gratuitement : simplification conservée, à présenter comme une limite dans le rapport.
 
 **Sprint 3 (25 à 39 h)** : interface JavaFX (réseau, carnet d'ordres, alertes), bilinguisme avec `ResourceBundle`, couverture ≥ 90 % sur tout le projet, Javadoc du reste, SonarQube ou Codacy.
 
@@ -144,7 +148,7 @@
 | Indicateurs : taux d'autoconsommation collective, économies par membre et pour la communauté | ✅ `IndicateursPerformance` agrège les résultats du marché et les bilans |
 | Historique des transactions et des alertes au niveau de la communauté | ✅ `getHistResultats()` : transactions, alertes et résidus de chaque heure |
 | Suggestion du membre le plus adapté pour absorber un excédent ou combler un déficit (disponibilité et distance) | ✅ `suggererMembre` tient compte des résidus disponibles et de la distance |
-| Interface console : créer membres et équipements, lancer des pas, passer des offres, consulter soldes et historiques | ❌ `Main` affiche seulement un message |
+| Interface console : créer membres et équipements, lancer des pas, passer des offres, consulter soldes et historiques | 🟡 Socle fait (menu, saisie, session) ; les actions restent à écrire |
 | Interface JavaFX en temps réel, en au moins 2 langues | ❌ |
 | Javadoc complète et couverture ≥ 90 % sur **tout** le projet | ✅ Javadoc de tout le projet ; au 30/12, 97,35 % des lignes et 95,94 % des branches |
 | Analyse SonarQube ou Codacy | ❌ |
@@ -729,6 +733,7 @@
 11. **29/12** · Rail-âne · Claude Code · Guide pour le décalage des appareils programmables · Règle proposée par l'IA (prix du contrat, créneau le moins cher, soleil d'abord) ; code écrit par Rail-âne, juste du premier coup.
 12. **29/12** · Rail-âne · Claude Code · « Mettre à jour la Javadoc de tout le projet, préparer le scénario, supprimer la borne, mettre à jour le journal » · Javadoc, scénario et tests d'intégration écrits par l'IA ; un contrôle automatique a vérifié que la Javadoc ne modifiait aucune ligne de code · **À relire par Rail-âne et par l'auteur de chaque classe.**
 13. **30/12** · Mat-rgb66 · Codex · Terminer les points 6 à 8 du Sprint 2 : `suggererMembre`, tests JUnit et intégration finale selon la checklist · Indicateurs et suggestion vérifiés ; règle de capacité partielle appliquée et test `EtapeMarcheTest` corrigé ; tests unitaires et deux tests d’intégration ajoutés · Avec Java 27, les 317 tests passent ; JaCoCo rapporte 97,35 % des lignes et 95,94 % des branches. Travail destiné à la branche `mateo-simulation-sprint2`.
+14. **30/12** · Rail-âne · Claude Code · Répartition de la console à deux, puis socle commun · Découpage, signatures, Javadoc, `ActionMenu`, `ActionChargerScenario`, `Main` et 23 tests écrits par l'IA ; les 11 méthodes de `Saisie`, `Session` et `MenuPrincipal` codées par Rail-âne à partir d'indications, puis relues par l'IA (aucune erreur de logique ; messages et Javadoc retouchés).
 
 ---
 
