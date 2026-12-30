@@ -82,6 +82,7 @@ public final class EtapeMarche {
                 quantitesInitiales.put(entree.getKey(), Math.abs(solde));
             } catch (ContratInvalideException e) {
                 contratsExpires.add(entree.getKey());
+                // L'invalidité contractuelle bloque l'échange, pas le constat du déficit physique.
             } catch (OffreInvalideException e) {
                 throw new IllegalStateException("Le bilan a produit une offre invalide", e);
             }
@@ -96,12 +97,16 @@ public final class EtapeMarche {
         Map<MembreCommunaute, Double> deficits = new LinkedHashMap<>();
         for (Map.Entry<MembreCommunaute, BilanMembre> entree : bilan.getBilansParMembre().entrySet()) {
             double solde = entree.getValue().bilanRestant();
-            if (Math.abs(solde) <= TOLERANCE_KWH || contratsExpires.contains(entree.getKey())) continue;
+            if (Math.abs(solde) <= TOLERANCE_KWH) continue;
+            if (contratsExpires.contains(entree.getKey())) {
+                if (solde < 0) deficits.put(entree.getKey(), Math.abs(solde));
+                continue;
+            }
             double quantiteExecutee = transactions.stream()
                     .filter(t -> t.getStatut() == StatutTransaction.EXECUTEE)
                     .filter(t -> solde > 0 ? t.getVendeur().equals(entree.getKey())
                             : t.getAcheteur().equals(entree.getKey()))
-                    .mapToDouble(Transaction::getQuantite)
+                    .mapToDouble(solde > 0 ? Transaction::getQuantiteInjectee : Transaction::getQuantite)
                     .sum();
             double residu = Math.max(0, quantitesInitiales.get(entree.getKey()) - quantiteExecutee);
             if (residu <= TOLERANCE_KWH) continue;
