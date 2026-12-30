@@ -20,6 +20,7 @@ import interfaces.Producteur;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import reseau.ProfilMeteo;
 
 /**
@@ -183,6 +184,68 @@ public class GestionnaireCommunaute {
     /** {@return les bilans énergétiques, un par heure simulée, dans l'ordre (non modifiable)} */
     public List<BilanHoraire> getHistBilans() {
         return Collections.unmodifiableList(histBilans);
+    }
+
+    /**
+     * Suggère le membre qui peut le mieux absorber un excédent ou couvrir un déficit
+     * constaté au dernier passage du marché.
+     * <p>
+     * Pour {@link TypeSuggestion#EXCEDENT}, la suggestion est un membre ayant un déficit
+     * non couvert. Pour {@link TypeSuggestion#DEFICIT}, c'est un membre ayant un excédent
+     * non vendu. Les paires possibles sont comparées selon l'énergie livrable après pertes
+     * réseau; en cas d'égalité, la paire la plus proche est retenue. L'ordre des membres
+     * départage une égalité parfaite.
+     *
+     * @param type besoin à satisfaire
+     * @return le membre suggéré, ou {@link Optional#empty()} si aucun cycle n'a été simulé
+     *         ou s'il n'existe pas de paire avec un flux livrable
+     * @throws IllegalArgumentException si le type est nul
+     */
+    public Optional<MembreCommunaute> suggererMembre(TypeSuggestion type) {
+        if (type == null) {
+            throw new IllegalArgumentException("Type de suggestion obligatoire");
+        }
+        if (histResultats.isEmpty()) {
+            return Optional.empty();
+        }
+
+        ResultatMarcheHoraire dernierResultat = histResultats.getLast();
+        Map<MembreCommunaute, Double> excedents = dernierResultat.getExcedentsNonVendus();
+        Map<MembreCommunaute, Double> deficits = dernierResultat.getDeficitsNonCouverts();
+        MembreCommunaute meilleurMembre = null;
+        double meilleureEnergieLivrable = 0.0;
+        double meilleureDistance = Double.POSITIVE_INFINITY;
+
+        for (Map.Entry<MembreCommunaute, Double> entreeVendeur : excedents.entrySet()) {
+            MembreCommunaute vendeur = entreeVendeur.getKey();
+            double excedent = entreeVendeur.getValue();
+            for (Map.Entry<MembreCommunaute, Double> entreeAcheteur : deficits.entrySet()) {
+                MembreCommunaute acheteur = entreeAcheteur.getKey();
+                double deficit = entreeAcheteur.getValue();
+                double distance = vendeur.getPosition().calculerDistance(acheteur.getPosition());
+                if (!Double.isFinite(distance)) {
+                    continue;
+                }
+                double partLivree = 1.0 - zoneReseau.calculerPertes(distance);
+                double energieLivrable = Math.min(excedent * partLivree, deficit);
+                if (!Double.isFinite(energieLivrable)
+                        || energieLivrable <= ZoneReseau.TOLERANCE_KWH) {
+                    continue;
+                }
+
+                boolean suggestionMeilleurMembre = meilleurMembre == null
+                        || energieLivrable > meilleureEnergieLivrable + ZoneReseau.TOLERANCE_KWH
+                        || (Math.abs(energieLivrable - meilleureEnergieLivrable)
+                                <= ZoneReseau.TOLERANCE_KWH
+                                && distance < meilleureDistance);
+                if (suggestionMeilleurMembre) {
+                    meilleurMembre = type == TypeSuggestion.EXCEDENT ? acheteur : vendeur;
+                    meilleureEnergieLivrable = energieLivrable;
+                    meilleureDistance = distance;
+                }
+            }
+        }
+        return Optional.ofNullable(meilleurMembre);
     }
 
     /**
