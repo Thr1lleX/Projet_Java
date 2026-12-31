@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de {@link ContratFixe} : prix unitaire constant. */
+/** Tests de {@link ContratFixe}. */
 class ContratFixeTest {
 
     private static final double DELTA = 1e-9;

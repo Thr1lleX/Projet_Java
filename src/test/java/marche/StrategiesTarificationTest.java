@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Tests des trois règles de prix, appelées directement, sans passer par le marché.
- * Seule l'enchère utilise la demande servie ; les deux autres reçoivent {@code null}.
+ * Tests des trois règles de prix sans passer par le marché. On donne {@code null} comme achat
+ * aux deux règles qui ne s'en servent pas.
  */
 class StrategiesTarificationTest {
 

@@ -11,9 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Tests de {@link ContratVariable} : prix de base × facteur horaire × indice de marché.
- * Contrat de test : 0,20 €/kWh. Toutes les factures portent sur 10 kWh, soit 2 € hors
- * pointe et hors nuit.
+ * Tests de {@link ContratVariable}. On facture toujours 10 kWh à 0,20 €/kWh, donc 2 € quand on
+ * n'est ni la nuit ni en heure de pointe.
  */
 class ContratVariableTest {
 

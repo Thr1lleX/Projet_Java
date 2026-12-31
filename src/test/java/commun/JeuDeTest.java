@@ -12,15 +12,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Objets communs aux tests du noyau (membres, marché, réseau), pour ne pas
- * répéter leur construction dans chaque classe de test.
+ * Membres, contrats et zones tout prêts, pour ne pas les recréer dans chaque classe de test.
  */
 public final class JeuDeTest {
 
-    /** Tolérance des comparaisons de nombres à virgule. */
+    /** Écart accepté quand on compare deux double. */
     public static final double DELTA = 1e-9;
 
-    /** Un midi de semaine : ni pointe du soir, ni nuit. Le contrat de test est valide. */
+    /** À midi il n'y a ni tarif de nuit ni heure de pointe, les calculs sont plus simples. */
     public static final LocalDateTime MIDI = LocalDateTime.of(2026, 6, 15, 12, 0);
 
     private JeuDeTest() {

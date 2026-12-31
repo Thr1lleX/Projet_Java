@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests de {@link ProsommateurProfessionnel} : découvert de 5 000 €, volume minimum et contraintes. */
+/** Tests de {@link ProsommateurProfessionnel}. */
 class ProsommateurProfessionnelTest {
 
     private static ProsommateurProfessionnel entreprise(double solde, double volumeMin) {

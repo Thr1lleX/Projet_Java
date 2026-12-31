@@ -11,8 +11,8 @@ import java.util.List;
 public class ZoneReseau {
 
     /**
-     * Quantité d'énergie négligeable (kWh). Elle absorbe les arrondis des calculs en
-     * {@code double} : 1 - 0,9 donne un peu moins de 0,1 et créerait une fausse surcharge.
+     * En dessous, on considère que c'est zéro (kWh). Sans ça, 1 - 0,9 donne un peu moins de 0,1
+     * en {@code double} et on aurait une surcharge alors qu'il reste juste assez de place.
      */
     public static final double TOLERANCE_KWH = 1e-9;
 
@@ -72,11 +72,11 @@ public class ZoneReseau {
     }
 
     /**
-     * Capacité encore libre pendant un pas de temps. Tous les flux enregistrés au même
-     * instant partagent la capacité de la zone ; un nouvel instant la rétablit entièrement.
+     * Place encore libre dans la zone pour cette heure. Quand on change d'heure, on repart de
+     * la capacité complète.
      *
-     * @param instant instant simulé, qui identifie le pas de temps
-     * @return capacité restante (kWh, >= 0)
+     * @param instant heure simulée
+     * @return capacité restante en kWh, jamais négative
      */
     public double capaciteRestante(LocalDateTime instant) {
         if (!instant.equals(instantFlux)) return capaciteMaxTransit;
@@ -84,11 +84,11 @@ public class ZoneReseau {
     }
 
     /**
-     * Vérifie qu'un flux tient dans la capacité restante ; sinon enregistre une alerte de
-     * surcharge. Cette méthode ne réserve rien : voir {@link #enregistrerFlux}.
+     * Vérifie qu'il reste assez de place, et crée une alerte de surcharge sinon. La place n'est
+     * pas réservée, il faut appeler {@link #enregistrerFlux} une fois l'échange fait.
      *
-     * @param flux    énergie injectée dans le réseau, pertes comprises (kWh)
-     * @param instant instant simulé
+     * @param flux    énergie envoyée dans le réseau, pertes comprises (kWh)
+     * @param instant heure simulée
      * @throws DepassementCapaciteReseauException si le flux dépasse la capacité restante
      */
     public void verifierCapacite(double flux, LocalDateTime instant)
@@ -101,10 +101,10 @@ public class ZoneReseau {
     }
 
     /**
-     * Compte un flux qui a réellement transité, et réduit d'autant la capacité restante.
+     * Ajoute l'énergie d'un échange qui a bien eu lieu au total de l'heure.
      *
-     * @param flux    énergie injectée dans le réseau, pertes comprises (kWh, >= 0)
-     * @param instant instant simulé
+     * @param flux    énergie envoyée dans le réseau, pertes comprises (kWh, >= 0)
+     * @param instant heure simulée
      */
     public void enregistrerFlux(double flux, LocalDateTime instant) {
         if (flux < 0) throw new IllegalArgumentException("Flux négatif interdit");
@@ -116,11 +116,11 @@ public class ZoneReseau {
     }
 
     /**
-     * Ajoute une alerte à l'historique de la zone.
+     * Ajoute une alerte à l'historique.
      *
-     * @param type    nature de l'alerte
+     * @param type    type d'alerte
      * @param flux    énergie concernée (kWh)
-     * @param instant instant simulé, et non l'heure de l'ordinateur
+     * @param instant heure simulée (pas celle de l'ordinateur)
      */
     public void signalerAlerte(TypeAlerte type, double flux, LocalDateTime instant) {
         alertes.add(new AlerteReseau(instant, type, flux));

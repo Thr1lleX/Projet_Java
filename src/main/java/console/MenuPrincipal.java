@@ -1,5 +1,7 @@
 package console;
 
+import simulation.PasDeTemps;
+
 import java.util.List;
 
 /**
@@ -35,8 +37,21 @@ public final class MenuPrincipal {
     public static List<ActionMenu> actionsParDefaut() {
         return List.of(
                 // Création
+                new ActionNouvelleCommunaute(),
+                new ActionAjouterMembre(),
+                new ActionAjouterEquipement(),
+                new ActionAjouterBatterieCommunautaire(),
+                new ActionPiloterAppareil(),
 
                 // Simulation et marché
+                new ActionAvancer(PasDeTemps.HEURE),
+                new ActionAvancer(PasDeTemps.JOUR),
+                new ActionPasserOffre(),
+                new ActionConsulterMembres(),
+                new ActionHistoriqueMembre(),
+                new ActionTransactions(),
+                new ActionAlertes(),
+                new ActionIndicateurs(),
 
                 // Général
                 new ActionChargerScenario());

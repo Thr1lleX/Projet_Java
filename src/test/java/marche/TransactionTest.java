@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests de {@link Transaction} et du cycle de vie décrit par {@link StatutTransaction}. */
+/** Tests de {@link Transaction}, surtout des changements de statut autorisés ou non. */
 class TransactionTest {
 
     private MembreCommunaute vendeur;

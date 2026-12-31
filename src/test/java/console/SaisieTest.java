@@ -72,6 +72,15 @@ class SaisieTest {
     }
 
     @Test
+    void lireTexteEtDateRenvoientLaValeurParDefautSiVide() {
+        LocalDate defaut = LocalDate.of(2026, 6, 15);
+        assertEquals("Batterie", saisie("").lireTexte("Nom", "Batterie"));
+        assertEquals("Ma batterie", saisie(" Ma batterie ").lireTexte("Nom", "Batterie"));
+        assertEquals(defaut, saisie("").lireDate("Début", defaut));
+        assertEquals(LocalDate.of(2027, 1, 1), saisie("demain", "2027-01-01").lireDate("Début", defaut));
+    }
+
+    @Test
     void choisirAfficheLesOptionsEtRenvoieCelleChoisie() {
         List<String> options = List.of("fixe", "variable");
 

@@ -8,8 +8,8 @@ import reseau.ZoneReseau;
  * Ordre déposé dans le carnet du marché (vente ou achat).
  * La quantité restante diminue au fil des transactions.
  * <p>
- * Une vente porte sur l'énergie injectée dans le réseau, un achat sur l'énergie reçue :
- * les deux diffèrent des pertes en ligne. Le prix limite s'applique toujours au kWh livré.
+ * Pour une vente, la quantité est celle qu'on envoie dans le réseau. Pour un achat, c'est celle
+ * qu'on reçoit, donc sans les pertes. Dans les deux cas le prix limite est celui du kWh livré.
  */
 public class Offre {
 

@@ -26,15 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests des règles du marché décidées le 28/12/2026.
- * <ul>
- *   <li>Enchère : chaque acheteur paie sa propre limite.</li>
- *   <li>Capacité : partagée par tous les échanges d'un même instant ; un échange trop grand
- *       est réduit à ce qui reste disponible.</li>
- *   <li>Pertes : supportées par le vendeur, payé seulement pour l'énergie livrée. L'énergie
- *       injectée, pertes comprises, occupe la capacité.</li>
- *   <li>Contrat non valide : refusé au dépôt de l'offre, puis à l'appariement.</li>
- * </ul>
+ * Tests des règles du marché choisies le 28/12/2026 (enchère, capacité du réseau, pertes et
+ * contrats expirés). Les règles sont expliquées en haut de {@link MarcheEnergie}.
  */
 class MarcheCorrectionsTest {
 
@@ -119,13 +112,13 @@ class MarcheCorrectionsTest {
         assertEquals(98.50, acheteur.getSolde(), DELTA);  // 10 × 0,15 = 1,50 €
         assertEquals(10.0, vente.getQuantite(), DELTA);
         assertEquals(10.0, achat.getQuantite(), DELTA);
-        // La surcharge a été évitée, mais elle doit rester visible.
+        // L'échange a été réduit, mais on veut quand même une alerte.
         assertEquals(1, zone.getAlertes().size());
         assertEquals(TypeAlerte.SURCHARGE, zone.getAlertes().get(0).getType());
         assertEquals(MIDI, zone.getAlertes().get(0).getHorodatage());
     }
 
-    /** Dépose trois ventes et trois achats de 8 kWh, tous compatibles. */
+    /** Trois ventes et trois achats de 8 kWh qui vont tous ensemble. */
     private void deposerTroisEchangesDeHuit() throws EnergieException {
         for (int i = 0; i < 3; i++) {
             deposer(JeuDeTest.membre(100), TypeOffre.VENTE, 8, 0.10);
@@ -142,10 +135,10 @@ class MarcheCorrectionsTest {
         List<Transaction> cycle = marche.matcher(zone, MIDI);
 
         assertEquals(List.of(8.0, 2.0), quantitesExecutees(cycle));
-        // Un seul rejet : inutile de tenter les échanges suivants, le réseau est saturé.
+        // Un seul rejet, parce qu'on arrête d'essayer dès que le réseau est plein.
         assertEquals(3, cycle.size());
         assertEquals(StatutTransaction.REJETEE_RESEAU, cycle.get(2).getStatut());
-        // 24 kWh déposés de chaque côté, 10 échangés : il en reste 14.
+        // 24 kWh déposés et 10 échangés, il en reste 14 de chaque côté.
         assertEquals(14.0, marche.getOffresVente().stream().mapToDouble(Offre::getQuantite).sum(), DELTA);
         assertEquals(14.0, marche.getDemandesAchat().stream().mapToDouble(Offre::getQuantite).sum(), DELTA);
     }
@@ -166,7 +159,7 @@ class MarcheCorrectionsTest {
     void vendeurPayePourLEnergieLivree() throws EnergieException {
         MembreCommunaute vendeur = membreA(0);
         MembreCommunaute acheteur = membreA(2);
-        // Minimum de 0,14 €/kWh livré : accepté, même si 1,20 € pour 10 kWh injectés font 0,12 €/kWh.
+        // Le vendeur demande 0,14 € par kWh livré. Par kWh envoyé il ne touche que 0,12 €, c'est normal.
         deposer(vendeur, TypeOffre.VENTE, 10, 0.14);
         Offre achat = deposer(acheteur, TypeOffre.ACHAT, 10, 0.20);
 
@@ -176,7 +169,7 @@ class MarcheCorrectionsTest {
         assertEquals(8.0, cycle.get(0).getQuantite(), DELTA);
         assertEquals(101.20, vendeur.getSolde(), DELTA);  // 8 × 0,15 = 1,20 €
         assertEquals(98.80, acheteur.getSolde(), DELTA);
-        // Le vendeur a tout injecté ; l'acheteur attend encore 2 kWh.
+        // Le vendeur a tout envoyé, mais il manque encore 2 kWh à l'acheteur.
         assertTrue(marche.getOffresVente().isEmpty());
         assertEquals(2.0, achat.getQuantite(), DELTA);
     }
@@ -252,7 +245,7 @@ class MarcheCorrectionsTest {
         AlerteReseau alerte = zone.getAlertes().get(0);
         assertEquals(TypeAlerte.CONTRAT_EN_DEFAUT, alerte.getType());
         assertEquals(MIDI.plusDays(1), alerte.getHorodatage());
-        // Seule l'offre du membre en défaut quitte le carnet : pas de nouvelle alerte ensuite.
+        // Seule l'offre du membre en défaut est enlevée, donc pas de deuxième alerte ensuite.
         assertEquals(1, marche.getOffresVente().size() + marche.getDemandesAchat().size());
     }
 

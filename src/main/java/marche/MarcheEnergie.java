@@ -4,6 +4,7 @@ import exceptions.ContratInvalideException;
 import exceptions.DepassementCapaciteReseauException;
 import exceptions.OffreInvalideException;
 import exceptions.SoldeInsuffisantException;
+import reseau.Position;
 import reseau.TypeAlerte;
 import reseau.ZoneReseau;
 
@@ -16,13 +17,10 @@ import java.util.List;
 /**
  * Carnet d'ordres et appariement des offres et des demandes.
  * <p>
- * Règles d'un échange :
- * <ul>
- *   <li>les pertes en ligne sont supportées par le vendeur, payé pour l'énergie livrée ;</li>
- *   <li>l'énergie injectée, pertes comprises, occupe la capacité de la zone ;</li>
- *   <li>un échange trop grand est réduit à la capacité restante du pas de temps ;</li>
- *   <li>le contrat est contrôlé au dépôt de l'offre, puis à l'appariement.</li>
- * </ul>
+ * Les pertes en ligne sont à la charge du vendeur, qui n'est payé que pour l'énergie livrée.
+ * Dans la capacité du réseau, on compte par contre l'énergie envoyée. Si un échange est trop
+ * gros pour la place qui reste, on le réduit au lieu de le refuser. Le contrat est vérifié deux
+ * fois parce qu'il peut expirer entre le dépôt de l'offre et l'échange.
  */
 public class MarcheEnergie {
 
@@ -60,12 +58,12 @@ public class MarcheEnergie {
     public StrategieTarification getStrategie() { return strategie; }
 
     /**
-     * Dépose une offre dans le carnet.
+     * Ajoute une offre au carnet.
      *
      * @param offre   offre de vente ou demande d'achat
-     * @param instant instant simulé du dépôt
+     * @param instant date et heure simulées du dépôt
      * @throws OffreInvalideException   si l'offre est nulle, épuisée ou déjà dans le carnet
-     * @throws ContratInvalideException si le contrat de l'émetteur n'est pas valide ce jour-là
+     * @throws ContratInvalideException si le membre n'a pas de contrat valide ce jour-là
      */
     public void soumettreOffre(Offre offre, LocalDateTime instant)
             throws OffreInvalideException, ContratInvalideException {
@@ -98,12 +96,12 @@ public class MarcheEnergie {
     }
 
     /**
-     * Apparie ventes et achats compatibles : les acheteurs les plus offrants sont servis en
-     * premier, chez les vendeurs les moins chers. Le cycle s'arrête dès que la capacité du
-     * réseau est épuisée pour cet instant.
+     * Fait les échanges possibles entre les offres du carnet. Ceux qui paient le plus sont
+     * servis d'abord, chez les vendeurs les moins chers, et on s'arrête quand le réseau est
+     * plein.
      *
-     * @param zone    zone réseau traversée par les échanges
-     * @param instant instant simulé, qui identifie le pas de temps
+     * @param zone    zone réseau où passent les échanges
+     * @param instant heure simulée
      * @return transactions créées pendant ce cycle (tous statuts confondus)
      */
     public List<Transaction> matcher(ZoneReseau zone, LocalDateTime instant) {
@@ -118,129 +116,137 @@ public class MarcheEnergie {
         return cycle;
     }
 
-    /** Parcourt le carnet trié et tente chaque échange possible. */
+    /** Essaie tous les couples acheteur / vendeur, le carnet étant déjà trié. */
     private List<Transaction> apparier(ZoneReseau zone, LocalDateTime instant) {
         List<Transaction> cycle = new ArrayList<>();
-        // Copies : un contrat non valide retire une offre du carnet pendant le parcours.
-        for (Offre achat : new ArrayList<>(demandesAchat)) {
-            for (Offre vente : new ArrayList<>(offresVente)) {
-                if (!sontCompatibles(vente, achat)) continue;
+        // On boucle sur des copies : verifierContrat peut retirer une offre du carnet en route.
+        List<Offre> achats = new ArrayList<>(demandesAchat);
+        List<Offre> ventes = new ArrayList<>(offresVente);
 
-                double prix = strategie.calculerPrix(offresVente, demandesAchat, achat, instant);
-                double partLivree = 1 - zone.calculerPertes(distance(vente, achat));
-                if (prix < vente.getPrixLimite() || prix > achat.getPrixLimite() || partLivree <= 0) continue;
+        for (Offre achat : achats) {
+            for (Offre vente : ventes) {
+                if (sontCompatibles(vente, achat)) {
+                    double prix = strategie.calculerPrix(offresVente, demandesAchat, achat, instant);
+                    double partLivree = calculerPartLivree(vente, achat, zone);
+                    boolean prixAccepte = prix >= vente.getPrixLimite() && prix <= achat.getPrixLimite();
 
-                Transaction t = echanger(new Echange(vente, achat, prix, partLivree), zone, instant);
-                cycle.add(t);
-                if (t.getStatut() == StatutTransaction.REJETEE_RESEAU) return cycle; // réseau saturé
+                    if (prixAccepte && partLivree > 0) {
+                        Transaction t = echanger(vente, achat, prix, partLivree, zone, instant);
+                        cycle.add(t);
+                        if (t.getStatut() == StatutTransaction.REJETEE_RESEAU) {
+                            return cycle; // plus de place dans le réseau
+                        }
+                    }
+                }
             }
         }
         return cycle;
     }
 
-    /** {@return true si les deux offres sont ouvertes, de membres différents et de prix compatibles} */
+    /** Dit si ces deux offres peuvent aller ensemble. */
     private boolean sontCompatibles(Offre vente, Offre achat) {
-        return demandesAchat.contains(achat)
-                && !achat.estEpuisee()
-                && !vente.estEpuisee()
-                && vente.getPrixLimite() <= achat.getPrixLimite()
-                && !vente.getMembreEmetteur().equals(achat.getMembreEmetteur());
+        if (!contient(vente) || !contient(achat)) {
+            return false;
+        }
+        if (vente.estEpuisee() || achat.estEpuisee()) {
+            return false;
+        }
+        if (vente.getMembreEmetteur().equals(achat.getMembreEmetteur())) {
+            return false;
+        }
+        return vente.getPrixLimite() <= achat.getPrixLimite();
     }
 
-    /** Distance entre le vendeur et l'acheteur, en km. */
-    private static double distance(Offre vente, Offre achat) {
-        return vente.getMembreEmetteur().getPosition()
-                .calculerDistance(achat.getMembreEmetteur().getPosition());
+    /** Part de l'énergie envoyée qui arrive vraiment chez l'acheteur, entre 0 et 1. */
+    private double calculerPartLivree(Offre vente, Offre achat, ZoneReseau zone) {
+        Position positionVendeur = vente.getMembreEmetteur().getPosition();
+        Position positionAcheteur = achat.getMembreEmetteur().getPosition();
+        double distance = positionVendeur.calculerDistance(positionAcheteur);
+        return 1 - zone.calculerPertes(distance);
     }
 
     /**
-     * Échange envisagé entre une vente et un achat.
+     * Tente un échange. Quel que soit le résultat, on renvoie une transaction : c'est son
+     * statut qui dit si l'échange a eu lieu.
      *
-     * @param prix       prix unitaire (€/kWh livré)
-     * @param partLivree part de l'énergie injectée qui arrive chez l'acheteur, dans ]0 ; 1]
+     * @param prix       prix du kWh livré (€)
+     * @param partLivree part de l'énergie envoyée qui arrive, voir calculerPartLivree
      */
-    private record Echange(Offre vente, Offre achat, double prix, double partLivree) {
-
-        /** {@return énergie à injecter pour servir au mieux l'acheteur (kWh)} */
-        double injectionSouhaitee() {
-            return Math.min(vente.getQuantite(), achat.getQuantite() / partLivree);
+    private Transaction echanger(Offre vente, Offre achat, double prix, double partLivree,
+                                 ZoneReseau zone, LocalDateTime instant) {
+        // Il faut envoyer plus que ce que veut l'acheteur, à cause des pertes.
+        double injection = achat.getQuantite() / partLivree;
+        if (injection > vente.getQuantite()) {
+            injection = vente.getQuantite();
         }
 
-        /** {@return énergie reçue par l'acheteur pour une injection donnée (kWh)} */
-        double livraison(double injection) {
-            return Math.min(achat.getQuantite(), injection * partLivree);
-        }
-
-        /** {@return transaction PROPOSEE portant sur l'énergie livrée} */
-        Transaction proposer(double injection, LocalDateTime instant) {
-            return new Transaction(instant, livraison(injection), injection, prix,
-                    vente.getMembreEmetteur(), achat.getMembreEmetteur());
-        }
-    }
-
-    /** Contrôle les contrats, puis la capacité, puis règle l'échange. */
-    private Transaction echanger(Echange echange, ZoneReseau zone, LocalDateTime instant) {
-        double souhaitee = echange.injectionSouhaitee();
-
-        // Les deux contrats sont toujours contrôlés, pour signaler chaque membre en défaut.
-        boolean venteEnRegle = contratEnRegle(echange.vente(), souhaitee, zone, instant);
-        boolean achatEnRegle = contratEnRegle(echange.achat(), souhaitee, zone, instant);
-        if (!venteEnRegle || !achatEnRegle) {
-            Transaction annulee = echange.proposer(souhaitee, instant);
+        // On vérifie les deux contrats même si le premier est mauvais, pour avoir les deux alertes.
+        boolean contratVendeurValide = verifierContrat(vente, injection, zone, instant);
+        boolean contratAcheteurValide = verifierContrat(achat, injection, zone, instant);
+        if (!contratVendeurValide || !contratAcheteurValide) {
+            Transaction annulee = creerTransaction(vente, achat, injection, prix, partLivree, instant);
             annulee.setStatut(StatutTransaction.ANNULEE);
             return annulee;
         }
 
-        double admise = reduireALaCapacite(souhaitee, zone, instant);
-        if (admise <= ZoneReseau.TOLERANCE_KWH) {
-            Transaction rejetee = echange.proposer(souhaitee, instant);
+        // Pas assez de place dans le réseau : on prend ce qui reste.
+        double injectionPossible = injection;
+        try {
+            zone.verifierCapacite(injection, instant);
+        } catch (DepassementCapaciteReseauException e) {
+            injectionPossible = e.getCapaciteDisponible();
+        }
+        if (injectionPossible <= ZoneReseau.TOLERANCE_KWH) {
+            Transaction rejetee = creerTransaction(vente, achat, injection, prix, partLivree, instant);
             rejetee.setStatut(StatutTransaction.REJETEE_RESEAU);
             return rejetee;
         }
 
-        Transaction t = echange.proposer(admise, instant);
+        Transaction t = creerTransaction(vente, achat, injectionPossible, prix, partLivree, instant);
         t.setStatut(StatutTransaction.ACCEPTEE);
-        regler(t, echange, admise, zone);
+        regler(t, vente, achat, injectionPossible, zone);
         return t;
     }
 
-    /**
-     * Contrôle le contrat de l'émetteur au moment de l'échange. S'il n'est pas valide,
-     * une alerte est enregistrée et l'offre quitte le carnet, pour ne pas échouer à
-     * chaque cycle suivant.
-     */
-    private boolean contratEnRegle(Offre offre, double flux, ZoneReseau zone, LocalDateTime instant) {
+    /** Fait le paiement et la livraison, ou annule si l'acheteur n'a pas assez d'argent. */
+    private void regler(Transaction t, Offre vente, Offre achat, double injection, ZoneReseau zone) {
         try {
-            offre.getMembreEmetteur().getContrat().verifierValidite(instant.toLocalDate());
-            return true;
-        } catch (ContratInvalideException e) {
-            zone.signalerAlerte(TypeAlerte.CONTRAT_EN_DEFAUT, flux, instant);
-            retirerOffre(offre);
-            return false;
-        }
-    }
-
-    /** {@return injection demandée si elle passe, sinon la capacité restante de la zone (kWh)} */
-    private static double reduireALaCapacite(double injection, ZoneReseau zone, LocalDateTime instant) {
-        try {
-            zone.verifierCapacite(injection, instant);
-            return injection;
-        } catch (DepassementCapaciteReseauException e) {
-            return e.getCapaciteDisponible();
-        }
-    }
-
-    /** Déplace l'argent et l'énergie ; annule la transaction si l'acheteur ne peut pas payer. */
-    private static void regler(Transaction t, Echange echange, double injection, ZoneReseau zone) {
-        try {
+            // L'acheteur est débité en premier, car c'est là que ça peut échouer.
             t.getAcheteur().mettreAJourSolde(-t.getMontant());
             t.getVendeur().mettreAJourSolde(t.getMontant());
-            echange.vente().reduireQuantite(injection);
-            echange.achat().reduireQuantite(t.getQuantite());
+            vente.reduireQuantite(injection);
+            achat.reduireQuantite(t.getQuantite());
             zone.enregistrerFlux(injection, t.getHorodatage());
             t.setStatut(StatutTransaction.EXECUTEE);
         } catch (SoldeInsuffisantException | OffreInvalideException e) {
             t.setStatut(StatutTransaction.ANNULEE);
+        }
+    }
+
+    /** Crée la transaction pour une quantité envoyée donnée, en enlevant les pertes. */
+    private Transaction creerTransaction(Offre vente, Offre achat, double injection, double prix,
+                                         double partLivree, LocalDateTime instant) {
+        double livraison = injection * partLivree;
+        if (livraison > achat.getQuantite()) {
+            livraison = achat.getQuantite(); // à cause des arrondis
+        }
+        return new Transaction(instant, livraison, injection, prix,
+                vente.getMembreEmetteur(), achat.getMembreEmetteur());
+    }
+
+    /**
+     * Vérifie le contrat du membre qui a déposé l'offre. S'il n'est plus bon, on crée une
+     * alerte et on enlève l'offre du carnet, sinon elle ferait échouer tous les échanges
+     * suivants.
+     */
+    private boolean verifierContrat(Offre offre, double energie, ZoneReseau zone, LocalDateTime instant) {
+        try {
+            offre.getMembreEmetteur().getContrat().verifierValidite(instant.toLocalDate());
+            return true;
+        } catch (ContratInvalideException e) {
+            zone.signalerAlerte(TypeAlerte.CONTRAT_EN_DEFAUT, energie, instant);
+            retirerOffre(offre);
+            return false;
         }
     }
 

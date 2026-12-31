@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests de {@link Offre} : validité à la création et consommation progressive de la quantité. */
+/** Tests de {@link Offre}. */
 class OffreTest {
 
     private MembreCommunaute membre;
@@ -45,7 +45,7 @@ class OffreTest {
         assertThrows(OffreInvalideException.class, () -> new Offre(membre, TypeOffre.VENTE, 0, 0.1));
         assertThrows(OffreInvalideException.class, () -> new Offre(membre, TypeOffre.VENTE, -1, 0.1));
         assertThrows(OffreInvalideException.class, () -> new Offre(membre, TypeOffre.VENTE, 1, -0.1));
-        // Un prix nul est permis : énergie donnée.
+        // Un prix nul est accepté, on a le droit de donner son énergie.
         assertDoesNotThrow(() -> new Offre(membre, TypeOffre.VENTE, 1, 0));
     }
 

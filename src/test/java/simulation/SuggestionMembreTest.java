@@ -103,6 +103,23 @@ class SuggestionMembreTest {
                 gestionnaire.suggererMembre(TypeSuggestion.DEFICIT));
     }
 
+    @Test
+    void neSuggereJamaisUnMembreAuContratExpire() {
+        ZoneReseau zone = zoneAvecCapaciteLimitee();
+        GestionnaireCommunaute gestionnaire = gestionnaire(zone);
+        MembreCommunaute vendeur = membre(zone, 1, 0, 0, 0);
+        MembreCommunaute expire = membre(zone, 0, 1, 0, 0);
+        expire.setContrat(new ContratFixe(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 14), 0.20));
+        MembreCommunaute eloigne = membre(zone, 0, 1, 1, 0);
+        gestionnaire.ajouterMembre(vendeur);
+        gestionnaire.ajouterMembre(expire);
+        gestionnaire.ajouterMembre(eloigne);
+
+        gestionnaire.simuler();
+
+        assertEquals(Optional.of(eloigne), gestionnaire.suggererMembre(TypeSuggestion.EXCEDENT));
+    }
+
     private static final class ProductionFixe extends SourceProduction {
         private final double puissance;
 

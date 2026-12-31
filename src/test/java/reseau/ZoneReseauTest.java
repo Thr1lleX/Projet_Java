@@ -12,8 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests de {@link ZoneReseau} : pertes selon la distance, capacité de transit et alertes.
- * Zone de test : 50 kWh par pas de temps, 10 % de pertes par km.
+ * Tests de {@link ZoneReseau}. La zone laisse passer 50 kWh par heure et perd 10 % par km.
  */
 class ZoneReseauTest {
 
@@ -38,7 +37,7 @@ class ZoneReseauTest {
         assertThrows(IllegalArgumentException.class, () -> new ZoneReseau(50, -0.1, conditions));
         assertThrows(IllegalArgumentException.class, () -> new ZoneReseau(50, 1.1, conditions));
         assertThrows(IllegalArgumentException.class, () -> new ZoneReseau(50, 0.1, null));
-        // Les coefficients extrêmes 0 et 1 sont permis.
+        // 0 et 1 sont acceptés.
         assertDoesNotThrow(() -> new ZoneReseau(50, 0, conditions));
         assertDoesNotThrow(() -> new ZoneReseau(50, 1, conditions));
     }
