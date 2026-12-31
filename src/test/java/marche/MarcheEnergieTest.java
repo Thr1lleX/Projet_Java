@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests de {@link MarcheEnergie} : carnet d'ordres, appariement et règlement.
- * Sauf mention contraire : prix fixe de 0,15 €/kWh, zone sans pertes de 100 kWh.
+ * Tests de {@link MarcheEnergie}. En général le prix est fixé à 0,15 €/kWh et la zone laisse
+ * passer 100 kWh sans pertes.
  */
 class MarcheEnergieTest {
 
@@ -127,7 +127,7 @@ class MarcheEnergieTest {
         // 3 kWh × 0,15 €/kWh = 0,45 €
         assertEquals(100.45, vendeur.getSolde(), DELTA);
         assertEquals(99.55, acheteur.getSolde(), DELTA);
-        // La vente est épuisée ; il manque encore 2 kWh à l'acheteur.
+        // Tout est vendu, et il manque encore 2 kWh à l'acheteur.
         assertTrue(marche.getOffresVente().isEmpty());
         assertEquals(List.of(achat), marche.getDemandesAchat());
         assertEquals(2.0, achat.getQuantite(), DELTA);
@@ -214,7 +214,7 @@ class MarcheEnergieTest {
     @Test
     @DisplayName("Acheteur sans fonds : ANNULEE, soldes et offres inchangés")
     void annulationSoldeInsuffisant() throws EnergieException {
-        // 10 kWh × 0,15 € = 1,50 € : le solde passerait à -50,50 €, sous le seuil de -50 €.
+        // Il faudrait payer 10 × 0,15 = 1,50 €, le solde passerait à -50,50 € alors que la limite est -50 €.
         MembreCommunaute vendeur = JeuDeTest.membre(100);
         MembreCommunaute acheteur = JeuDeTest.membre(-49);
         Offre vente = vendre(vendeur, 10, 0.10);
@@ -256,7 +256,7 @@ class MarcheEnergieTest {
         marche.changerStrategie(new TarificationDynamique(0.10));
         vendre(JeuDeTest.membre(100), 10, 0.10);
         acheter(JeuDeTest.membre(100), 15, 0.20);
-        // Rapport demande / offre = 1,5 à midi : 0,10 × 1,5 = 0,15 €/kWh.
+        // Il y a 1,5 fois plus de demande que d'offre, donc 0,10 × 1,5 = 0,15 €/kWh.
         List<Transaction> cycle = marche.matcher(zone, MIDI);
         assertEquals(1, cycle.size());
         assertEquals(0.15, cycle.get(0).getPrix(), DELTA);

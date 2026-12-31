@@ -2,10 +2,10 @@ package reseau;
 
 /** Nature d'une {@link AlerteReseau}. */
 public enum TypeAlerte {
-    /** Flux supérieur à la capacité encore disponible de la zone. */
+    /** Trop d'énergie pour la place qui reste dans la zone. */
     SURCHARGE,
-    /** Équipement hors service. */
+    /** Équipement en panne. */
     PANNE_EQUIPEMENT,
-    /** Membre dont le contrat n'est pas valide au moment d'un échange. */
+    /** Un membre a voulu échanger sans contrat valide. */
     CONTRAT_EN_DEFAUT
 }

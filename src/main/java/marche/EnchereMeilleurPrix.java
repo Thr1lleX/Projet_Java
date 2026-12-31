@@ -4,9 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Enchère au meilleur prix : chaque acheteur paie le prix qu'il a proposé.
- * Le marché sert les acheteurs du plus offrant au moins offrant, donc l'énergie
- * disponible va d'abord aux meilleures enchères.
+ * Chaque acheteur paie le prix qu'il a lui-même proposé. Comme le marché sert d'abord ceux qui
+ * proposent le plus, il n'y a pas de tri à refaire ici.
  */
 public class EnchereMeilleurPrix implements StrategieTarification {
 

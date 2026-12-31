@@ -1,10 +1,9 @@
 package exceptions;
 
 /**
- * Levée lorsqu'un flux d'énergie dépasse la capacité encore disponible d'une
- * {@code ZoneReseau} pendant un pas de temps. Une {@code AlerteReseau} est enregistrée.
- * Le marché réduit alors l'échange à la capacité restante ou, s'il n'en reste plus,
- * rejette la transaction ({@code REJETEE_RESEAU}).
+ * Levée quand on veut faire passer plus d'énergie que ce que la zone peut encore accepter
+ * pendant l'heure. Elle donne la place restante, ce qui permet au marché de réduire l'échange
+ * plutôt que de l'abandonner.
  */
 public class DepassementCapaciteReseauException extends EnergieException {
 
@@ -17,7 +16,7 @@ public class DepassementCapaciteReseauException extends EnergieException {
      * Crée l'exception.
      *
      * @param flux               flux demandé (kWh)
-     * @param capaciteDisponible capacité encore libre pendant ce pas de temps (kWh)
+     * @param capaciteDisponible place encore libre pendant l'heure (kWh)
      */
     public DepassementCapaciteReseauException(double flux, double capaciteDisponible) {
         super("Capacité réseau dépassée : flux=" + flux + ", capacité disponible=" + capaciteDisponible);

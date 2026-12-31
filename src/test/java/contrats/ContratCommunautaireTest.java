@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de {@link ContratCommunautaire} : tarif préférentiel entre membres. */
+/** Tests de {@link ContratCommunautaire}. */
 class ContratCommunautaireTest {
 
     private static final double DELTA = 1e-9;

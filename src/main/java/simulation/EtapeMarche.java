@@ -9,6 +9,7 @@ import marche.Transaction;
 import marche.TypeOffre;
 import membres.MembreCommunaute;
 import reseau.AlerteReseau;
+import reseau.TypeAlerte;
 import reseau.ZoneReseau;
 
 import java.util.ArrayList;
@@ -16,7 +17,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Crée les offres horaires depuis les bilans et exécute leur appariement. */
+/**
+ * Crée les offres horaires depuis les bilans et exécute leur appariement.
+ * <p>
+ * Les offres passées à la main sont déposées en premier, tant que le membre a assez d'énergie.
+ * Celles qui sont trop grandes ou dans le mauvais sens sont refusées, et ce qui reste part dans
+ * l'offre automatique.
+ */
 public final class EtapeMarche {
 
     /** Évite de créer des offres et des résidus dus aux seuls arrondis numériques. */
@@ -57,7 +64,7 @@ public final class EtapeMarche {
      *
      * @param bilan bilan énergétique de l'heure
      * @param zone  zone réseau traversée par les échanges
-     * @return les transactions, alertes, résidus et contrats invalides de l'heure
+     * @return les transactions, alertes, résidus, contrats invalides et offres refusées de l'heure
      * @throws IllegalArgumentException si un paramètre est nul
      */
     public ResultatMarcheHoraire executer(BilanHoraire bilan, ZoneReseau zone) {
@@ -66,9 +73,19 @@ public final class EtapeMarche {
         Map<MembreCommunaute, Offre> offresCreees = new LinkedHashMap<>();
         Map<MembreCommunaute, Double> quantitesInitiales = new LinkedHashMap<>();
         List<MembreCommunaute> contratsExpires = new ArrayList<>();
+        List<Offre> offresManuelles = new ArrayList<>();
+        List<OffreRefusee> offresRefusees = new ArrayList<>();
+        // Compté avant les dépôts, car un contrat expiré crée déjà une alerte à ce moment-là.
+        int nombreAlertesAvant = zone.getAlertes().size();
         for (Map.Entry<MembreCommunaute, BilanMembre> entree : bilan.getBilansParMembre().entrySet()) {
             double solde = entree.getValue().bilanRestant();
-            if (Math.abs(solde) <= TOLERANCE_KWH) continue;
+            List<Offre> offresDuMembre = retirerOffresManuelles(entree.getKey());
+            if (Math.abs(solde) <= TOLERANCE_KWH) {
+                for (Offre manuelle : offresDuMembre) {
+                    offresRefusees.add(new OffreRefusee(manuelle, 0));
+                }
+                continue;
+            }
             try {
                 double prixLimite = politiquePrixLimite.calculerPrixLimite(
                         entree.getKey(), bilan.getInstant());
@@ -76,19 +93,35 @@ public final class EtapeMarche {
                     throw new IllegalArgumentException("Prix limite fini et positif ou nul requis");
                 }
                 TypeOffre type = solde > 0 ? TypeOffre.VENTE : TypeOffre.ACHAT;
-                Offre offre = new Offre(entree.getKey(), type, Math.abs(solde), prixLimite);
-                marche.soumettreOffre(offre, bilan.getInstant());
-                offresCreees.put(entree.getKey(), offre);
+
+                double reste = Math.abs(solde);
+                for (Offre manuelle : offresDuMembre) {
+                    if (manuelle.getType() != type) {
+                        offresRefusees.add(new OffreRefusee(manuelle, 0)); // mauvais sens
+                    } else if (manuelle.getQuantite() > reste + TOLERANCE_KWH) {
+                        offresRefusees.add(new OffreRefusee(manuelle, reste)); // trop grande
+                    } else {
+                        marche.soumettreOffre(manuelle, bilan.getInstant());
+                        offresManuelles.add(manuelle);
+                        reste = reste - manuelle.getQuantite();
+                    }
+                }
+
+                if (reste > TOLERANCE_KWH) {
+                    Offre offre = new Offre(entree.getKey(), type, reste, prixLimite);
+                    marche.soumettreOffre(offre, bilan.getInstant());
+                    offresCreees.put(entree.getKey(), offre);
+                }
                 quantitesInitiales.put(entree.getKey(), Math.abs(solde));
             } catch (ContratInvalideException e) {
                 contratsExpires.add(entree.getKey());
+                zone.signalerAlerte(TypeAlerte.CONTRAT_EN_DEFAUT, Math.abs(solde), bilan.getInstant());
                 // L'invalidité contractuelle bloque l'échange, pas le constat du déficit physique.
             } catch (OffreInvalideException e) {
                 throw new IllegalStateException("Le bilan a produit une offre invalide", e);
             }
         }
 
-        int nombreAlertesAvant = zone.getAlertes().size();
         List<Transaction> transactions = marche.matcher(zone, bilan.getInstant());
         List<AlerteReseau> alertesCycle = new ArrayList<>(
                 zone.getAlertes().subList(nombreAlertesAvant, zone.getAlertes().size()));
@@ -116,7 +149,23 @@ public final class EtapeMarche {
 
         // Les offres de ce cycle ne doivent pas être reportées sur l'heure suivante.
         offresCreees.values().forEach(marche::retirerOffre);
+        for (Offre manuelle : offresManuelles) {
+            marche.retirerOffre(manuelle);
+        }
         return new ResultatMarcheHoraire(bilan.getInstant(), transactions, alertesCycle,
-                excedents, deficits, contratsExpires);
+                excedents, deficits, contratsExpires, offresRefusees);
+    }
+
+    /** Récupère les offres manuelles du membre et les lui enlève, car elles ne durent qu'une heure. */
+    private List<Offre> retirerOffresManuelles(MembreCommunaute membre) {
+        List<Offre> offres = membre.getOffresActives();
+        for (Offre offre : offres) {
+            try {
+                membre.retirerOffre(offre);
+            } catch (OffreInvalideException e) {
+                throw new IllegalStateException("Offre active inconnue de son membre", e);
+            }
+        }
+        return offres;
     }
 }

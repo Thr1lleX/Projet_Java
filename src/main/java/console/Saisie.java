@@ -64,6 +64,22 @@ public final class Saisie {
     }
 
     /**
+     * Lit un texte, avec une valeur par défaut si on appuie juste sur Entrée.
+     *
+     * @param question question affichée
+     * @param defaut   valeur par défaut, affichée entre crochets
+     * @return la réponse ou la valeur par défaut
+     */
+    public String lireTexte(String question, String defaut) {
+        afficher(question + " [" + defaut + "]");
+        String texte = entree.nextLine().trim();
+        if (texte.isEmpty()) {
+            return defaut;
+        }
+        return texte;
+    }
+
+    /**
      * Lit un entier compris entre deux bornes incluses.
      *
      * @param question question affichée
@@ -141,6 +157,24 @@ public final class Saisie {
             }
         }
 
+    }
+
+    /**
+     * Lit une date, avec une valeur par défaut si on appuie juste sur Entrée.
+     *
+     * @param question question affichée
+     * @param defaut   valeur par défaut, affichée entre crochets
+     * @return la date saisie, ou la valeur par défaut
+     */
+    public LocalDate lireDate(String question, LocalDate defaut) {
+        while (true) {
+            String texte = lireTexte(question, defaut.toString());
+            try {
+                return LocalDate.parse(texte);
+            } catch (DateTimeParseException e) {
+                afficher("Erreur : date attendue au format AAAA-MM-JJ.");
+            }
+        }
     }
 
     /**

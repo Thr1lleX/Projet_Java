@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de la partie commune à tous les contrats : dates, validité, contrôle de la quantité. */
+/** Tests de ce que tous les contrats ont en commun (dates et quantité). */
 class ContratTest {
 
     private static final LocalDate DEBUT = LocalDate.of(2026, 1, 1);
     private static final LocalDate FIN = LocalDate.of(2026, 12, 31);
 
-    /** Sous-classe de test : Contrat est abstraite. La facture vaut la quantité. */
+    /** Contrat est abstraite, il faut donc une sous-classe. Ici la facture est égale à la quantité. */
     private static final class ContratDeTest extends Contrat {
         ContratDeTest(LocalDate debut, LocalDate fin) {
             super(debut, fin);

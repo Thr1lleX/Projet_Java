@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de {@link Position} : coordonnées et distance euclidienne, en km. */
+/** Tests de {@link Position}. */
 class PositionTest {
 
     private static final double DELTA = 1e-9;

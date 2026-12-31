@@ -57,8 +57,7 @@ public abstract class Contrat {
     }
 
     /**
-     * Vérifie que le contrat est valide à la date donnée. Le premier et le dernier jour
-     * font partie de la période de validité.
+     * Vérifie que le contrat est valide à cette date (premier et dernier jour compris).
      *
      * @param date date à contrôler
      * @throws ContratInvalideException si le contrat n'a pas commencé ou s'il est expiré

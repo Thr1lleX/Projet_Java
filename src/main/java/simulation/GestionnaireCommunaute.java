@@ -195,6 +195,7 @@ public class GestionnaireCommunaute {
      * non vendu. Les paires possibles sont comparées selon l'énergie livrable après pertes
      * réseau; en cas d'égalité, la paire la plus proche est retenue. L'ordre des membres
      * départage une égalité parfaite.
+     * On ne propose pas un membre sans contrat valide, puisqu'il ne peut rien échanger.
      *
      * @param type besoin à satisfaire
      * @return le membre suggéré, ou {@link Optional#empty()} si aucun cycle n'a été simulé
@@ -221,6 +222,9 @@ public class GestionnaireCommunaute {
             double excedent = entreeVendeur.getValue();
             for (Map.Entry<MembreCommunaute, Double> entreeAcheteur : deficits.entrySet()) {
                 MembreCommunaute acheteur = entreeAcheteur.getKey();
+                if (dernierResultat.getMembresAvecContratExpire().contains(acheteur)) {
+                    continue;
+                }
                 double deficit = entreeAcheteur.getValue();
                 double distance = vendeur.getPosition().calculerDistance(acheteur.getPosition());
                 if (!Double.isFinite(distance)) {

@@ -4,24 +4,23 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Levée lorsqu'on utilise un contrat en dehors de sa période de validité : pas encore
- * commencé, ou expiré (voir {@code Contrat#verifierValidite(LocalDate)}).
+ * Levée quand on utilise un contrat expiré ou qui n'a pas encore commencé.
  * <p>
- * Elle couvre l'exception « contrat expiré » demandée par le sujet : dans les deux cas,
- * l'appelant doit réagir de la même façon, en refusant l'échange ou la facture.
+ * Le sujet demande une exception « contrat expiré ». On utilise la même pour les deux cas,
+ * puisqu'on refuse l'échange ou la facture de la même façon.
  */
 public class ContratInvalideException extends EnergieException {
 
     /** Contrat concerné. */
     private final UUID contratId;
-    /** Date à laquelle on a voulu utiliser le contrat. */
+    /** Jour où on a voulu s'en servir. */
     private final LocalDate date;
 
     /**
      * Crée l'exception.
      *
      * @param contratId identifiant du contrat
-     * @param date      date à laquelle on a voulu l'utiliser
+     * @param date      jour où on a voulu s'en servir
      * @param dateDebut premier jour de validité
      * @param dateFin   dernier jour de validité
      */

@@ -9,7 +9,7 @@ import static commun.JeuDeTest.DELTA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de {@link ProsommateurResidentiel} : découvert de 50 € et nombre d'occupants. */
+/** Tests de {@link ProsommateurResidentiel}. */
 class ProsommateurResidentielTest {
 
     private static ProsommateurResidentiel foyer(double solde, int nbOccupants) {

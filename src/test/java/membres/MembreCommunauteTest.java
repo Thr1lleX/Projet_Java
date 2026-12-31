@@ -32,12 +32,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests de {@link MembreCommunaute} : solde et découvert, historiques, équipements et
- * négociation. Membre de test : solde de 100 €, découvert autorisé jusqu'à -20 €.
+ * Tests de {@link MembreCommunaute}. Le membre utilisé a 100 € et peut descendre jusqu'à -20 €.
  */
 class MembreCommunauteTest {
 
-    /** Sous-classe de test : MembreCommunaute est abstraite, et le seuil y est libre. */
+    /** MembreCommunaute est abstraite, il faut une sous-classe. On peut y choisir le découvert. */
     private static final class MembreDeTest extends MembreCommunaute {
         MembreDeTest(Position position, Contrat contrat, double solde, double seuil) {
             super(position, contrat, solde, seuil);
@@ -209,12 +208,12 @@ class MembreCommunauteTest {
     @Test
     @DisplayName("Accepter une vente exige de pouvoir la payer ; accepter un achat, non")
     void accepterVenteSelonSolde() throws OffreInvalideException {
-        // Le membre dispose de 100 + 20 = 120 €, soit 240 kWh à 0,50 €.
+        // Il peut dépenser 100 + 20 = 120 €, donc acheter 240 kWh à 0,50 €.
         Offre abordable = new Offre(voisin, TypeOffre.VENTE, 240, 0.50);
         Offre tropChere = new Offre(voisin, TypeOffre.VENTE, 242, 0.50);
         assertDoesNotThrow(() -> membre.accepterOffre(abordable));
         assertThrows(SoldeInsuffisantException.class, () -> membre.accepterOffre(tropChere));
-        // Accepter une demande d'achat rapporte de l'argent : aucune condition de solde.
+        // Pour un achat c'est lui qui est payé, donc pas besoin de vérifier son solde.
         Offre demande = new Offre(voisin, TypeOffre.ACHAT, 1000, 1);
         assertDoesNotThrow(() -> membre.accepterOffre(demande));
     }

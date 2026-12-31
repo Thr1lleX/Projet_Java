@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Tests de {@link ConditionsEnvironnementales} : lecture, évolution et valeurs refusées. */
+/** Tests de {@link ConditionsEnvironnementales}. */
 class ConditionsEnvironnementalesTest {
 
     private static final double DELTA = 1e-9;

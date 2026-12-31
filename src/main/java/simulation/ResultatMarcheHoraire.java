@@ -23,6 +23,8 @@ public final class ResultatMarcheHoraire {
     private final Map<MembreCommunaute, Double> deficitsNonCouverts;
     /** Membres écartés du marché parce que leur contrat n'est pas valide. */
     private final List<MembreCommunaute> membresAvecContratExpire;
+    /** Offres manuelles refusées. */
+    private final List<OffreRefusee> offresRefusees;
 
     /**
      * Crée un résultat sans résidu ni contrat invalide.
@@ -39,7 +41,7 @@ public final class ResultatMarcheHoraire {
     }
 
     /**
-     * Crée un résultat complet. Les collections sont copiées.
+     * Crée un résultat sans offre refusée.
      *
      * @param instant                  début de l'heure décrite
      * @param transactions             transactions créées pendant l'heure
@@ -55,9 +57,33 @@ public final class ResultatMarcheHoraire {
                                  Map<MembreCommunaute, Double> excedentsNonVendus,
                                  Map<MembreCommunaute, Double> deficitsNonCouverts,
                                  List<MembreCommunaute> membresAvecContratExpire) {
+        this(instant, transactions, alertes, excedentsNonVendus, deficitsNonCouverts,
+                membresAvecContratExpire, List.of());
+    }
+
+    /**
+     * Crée un résultat complet. Les collections sont copiées.
+     *
+     * @param instant                  début de l'heure décrite
+     * @param transactions             transactions créées pendant l'heure
+     * @param alertes                  alertes émises pendant l'heure
+     * @param excedentsNonVendus       énergie restée sans acheteur, par membre (kWh)
+     * @param deficitsNonCouverts      énergie restée sans vendeur, par membre (kWh)
+     * @param membresAvecContratExpire membres écartés, contrat non valide
+     * @param offresRefusees           offres manuelles refusées
+     * @throws IllegalArgumentException si un paramètre est nul ou si un résidu est invalide
+     */
+    public ResultatMarcheHoraire(LocalDateTime instant,
+                                 List<Transaction> transactions,
+                                 List<AlerteReseau> alertes,
+                                 Map<MembreCommunaute, Double> excedentsNonVendus,
+                                 Map<MembreCommunaute, Double> deficitsNonCouverts,
+                                 List<MembreCommunaute> membresAvecContratExpire,
+                                 List<OffreRefusee> offresRefusees) {
         if (instant == null) throw new IllegalArgumentException("Instant obligatoire");
         if (transactions == null || alertes == null || excedentsNonVendus == null
-                || deficitsNonCouverts == null || membresAvecContratExpire == null) {
+                || deficitsNonCouverts == null || membresAvecContratExpire == null
+                || offresRefusees == null) {
             throw new IllegalArgumentException("Données du résultat obligatoires");
         }
         this.instant = instant;
@@ -66,6 +92,7 @@ public final class ResultatMarcheHoraire {
         this.excedentsNonVendus = copierResidus(excedentsNonVendus);
         this.deficitsNonCouverts = copierResidus(deficitsNonCouverts);
         this.membresAvecContratExpire = List.copyOf(membresAvecContratExpire);
+        this.offresRefusees = List.copyOf(offresRefusees);
     }
 
     /** {@return le début de l'heure décrite} */
@@ -85,6 +112,9 @@ public final class ResultatMarcheHoraire {
 
     /** {@return les membres écartés, contrat non valide (non modifiable)} */
     public List<MembreCommunaute> getMembresAvecContratExpire() { return membresAvecContratExpire; }
+
+    /** {@return les offres manuelles refusées pendant l'heure (non modifiable)} */
+    public List<OffreRefusee> getOffresRefusees() { return offresRefusees; }
 
     /** Vérifie les résidus, positifs et finis, et en fait une copie non modifiable. */
     private static Map<MembreCommunaute, Double> copierResidus(
