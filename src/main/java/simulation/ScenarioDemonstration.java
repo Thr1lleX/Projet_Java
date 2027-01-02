@@ -19,6 +19,7 @@ import reseau.MeteoJournaliere;
 import reseau.Position;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -38,7 +39,7 @@ import java.time.LocalDateTime;
  * <b>Approximation :</b> l'énergie dépensée par la voiture pendant son trajet n'est pas
  * modélisée ; elle revient avec la charge qu'elle avait au départ.
  */
-public final class ScenarioDemonstration {
+public final class ScenarioDemonstration implements Serializable {
 
     /** Première heure simulée : minuit, un jour de juin. */
     public static final LocalDateTime DEBUT = LocalDateTime.of(2026, 6, 15, 0, 0);

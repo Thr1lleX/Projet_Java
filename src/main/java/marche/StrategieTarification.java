@@ -1,10 +1,11 @@
 package marche;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /** Patron Stratégie : calcule le prix unitaire (€/kWh) d'un échange. */
-public interface StrategieTarification {
+public interface StrategieTarification extends Serializable {
 
     /**
      * Calcule le prix unitaire d'un échange.

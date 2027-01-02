@@ -9,6 +9,7 @@ import marche.Offre;
 import marche.TypeOffre;
 import reseau.Position;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,7 +19,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /** Membre de la communauté : compte, contrat, équipements, historiques et négociation. */
-public abstract class MembreCommunaute implements Negociable {
+public abstract class MembreCommunaute implements Negociable, Serializable {
 
     /** Identifiant unique, généré à la création. */
     private final UUID id;

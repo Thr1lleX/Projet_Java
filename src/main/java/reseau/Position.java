@@ -1,7 +1,9 @@
 package reseau;
 
+import java.io.Serializable;
+
 /** Position d'un membre ou d'un équipement dans le plan (coordonnées en km). */
-public final class Position {
+public final class Position implements Serializable {
 
     /** Abscisse, en km. */
     private final double x;

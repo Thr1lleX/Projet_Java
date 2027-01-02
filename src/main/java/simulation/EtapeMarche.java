@@ -12,6 +12,7 @@ import reseau.AlerteReseau;
 import reseau.TypeAlerte;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,13 +25,17 @@ import java.util.Map;
  * Celles qui sont trop grandes ou dans le mauvais sens sont refusées, et ce qui reste part dans
  * l'offre automatique.
  */
-public final class EtapeMarche {
+public final class EtapeMarche implements Serializable {
 
     /** Évite de créer des offres et des résidus dus aux seuls arrondis numériques. */
     public static final double TOLERANCE_KWH = 1e-9;
 
     /** Marché sur lequel les offres sont déposées. */
     private final MarcheEnergie marche;
+
+    /** {@return le marché, par exemple pour changer sa règle d'appariement} */
+    public MarcheEnergie getMarche() { return marche; }
+
     private List<Offre> dernierCarnet = List.of();
 
     /** Copie des offres du dernier cycle, avant appariement. */

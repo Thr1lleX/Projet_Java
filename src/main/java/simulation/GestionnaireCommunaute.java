@@ -10,6 +10,7 @@ import equipements.VehiculeElectriqueV2G;
 import reseau.ZoneReseau;
 import exceptions.ContratInvalideException;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,7 +39,7 @@ import reseau.ProfilMeteo;
  * Chaque équipement n'est sollicité qu'une fois par heure, car chaque appel fait
  * évoluer son état.
  */
-public class GestionnaireCommunaute {
+public class GestionnaireCommunaute implements Serializable {
 
     /** Évolution de la météo, appliquée au début de chaque heure. */
     private final ProfilMeteo profilMeteo;

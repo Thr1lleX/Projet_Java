@@ -4,12 +4,13 @@ import marche.Transaction;
 import membres.MembreCommunaute;
 import reseau.AlerteReseau;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.List;
 
 /** Résultats produits par l'étape de marché pour un cycle horaire. */
-public final class ResultatMarcheHoraire {
+public final class ResultatMarcheHoraire implements Serializable {
 
     /** Début de l'heure décrite. */
     private final LocalDateTime instant;

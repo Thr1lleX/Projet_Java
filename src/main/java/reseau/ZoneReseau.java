@@ -2,13 +2,14 @@ package reseau;
 
 import exceptions.DepassementCapaciteReseauException;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /** Zone du réseau : capacité de transit, pertes, conditions environnementales, alertes. */
-public class ZoneReseau {
+public class ZoneReseau implements Serializable {
 
     /**
      * En dessous, on considère que c'est zéro (kWh). Sans ça, 1 - 0,9 donne un peu moins de 0,1

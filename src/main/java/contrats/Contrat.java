@@ -2,6 +2,7 @@ package contrats;
 
 import exceptions.ContratInvalideException;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -9,7 +10,7 @@ import java.util.UUID;
 /**
  * Contrat d'énergie d'un membre. Chaque sous-classe redéfinit {@link #calculerFacture}.
  */
-public abstract class Contrat {
+public abstract class Contrat implements Serializable {
 
     /** Identifiant unique, généré à la création. */
     private final UUID id;
