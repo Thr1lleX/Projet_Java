@@ -85,6 +85,7 @@
 - **Sprint 2, partie marché**, par Mat-rgb66 : `EtapeMarche`, `BilanMembre`, `ResultatMarcheHoraire`, `PolitiquePrixLimite`.
 - **Sprint 2, indicateurs et intégration**, par Mat-rgb66 : `IndicateursPerformance` (autoconsommation collective, économies des acheteurs, revenus des vendeurs), `GestionnaireCommunaute.suggererMembre(TypeSuggestion)` (choix selon l’énergie disponible et la distance), tests unitaires et tests d’intégration du parcours gestionnaire → marché → bilans et indicateurs.
 - **Sprint 2, socle de la console** : paquet `console` avec `Saisie` (lectures redemandées tant qu'elles sont invalides), `Session` (simulation en cours, noms des membres), `ActionMenu` (une classe par action) et `MenuPrincipal`. 23 tests. Pour ajouter une fonction : écrire une classe `ActionMenu` et l'inscrire dans `MenuPrincipal.actionsParDefaut()`.
+- **Sprint 2, IHM**: réutilisation des fonctions de la console pour créer une véritable interface graphique.
 - **Javadoc de tout le projet**, et suppression de `BornedeRecharge` (section 3.15).
 
 ### 1.6 Ce qui reste à faire
