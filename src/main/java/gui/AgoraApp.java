@@ -159,7 +159,7 @@ public class AgoraApp extends Application {
             vue.journal.setText(journal.getText());
             vue.start(stage);
         });
-        boutons.getChildren().addAll(panne, langue);
+        boutons.getChildren().add(panne);
 
         colonne(carnet, t("Membre", "Member"), o -> session.getNom(o.getMembreEmetteur()));
         colonne(carnet, t("Sens", "Side"), o -> o.getType() == TypeOffre.VENTE ? t("Vente", "Sell") : t("Achat", "Buy"));
@@ -185,14 +185,24 @@ public class AgoraApp extends Application {
         instant.setStyle("-fx-font-size: 18px; -fx-padding: 10;");
         BorderPane racine = new BorderPane(centre);
         racine.setTop(instant);
-        ScrollPane gauche = new ScrollPane(boutons);
-        gauche.setFitToWidth(true);
+        BorderPane gauche = new BorderPane();
+        ScrollPane scroll = new ScrollPane(boutons);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+        gauche.setCenter(scroll);
+        gauche.setBottom(langue);
+        langue.setMaxWidth(Double.MAX_VALUE);
+        BorderPane.setMargin(langue, new Insets(10));
+
         gauche.setMinWidth(300);
         racine.setLeft(gauche);
 
         rafraichir();
         stage.setTitle("AGORA-ÉNERGIE");
-        stage.setScene(new Scene(racine, 1100, 700));
+        stage.setScene(new Scene(racine, 1100, 800));
+        stage.setMinHeight(600);
+        stage.setMinWidth(800);
         stage.show();
     }
 

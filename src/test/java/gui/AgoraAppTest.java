@@ -124,9 +124,12 @@ class AgoraAppTest {
     }
 
     private List<Button> boutons() {
-        Node colonne = ((ScrollPane) racine().getLeft()).getContent();
-        return ((Parent) colonne).getChildrenUnmodifiable().stream()
+        BorderPane panneauActions = (BorderPane) racine().getLeft();
+        Node colonne = ((ScrollPane) panneauActions.getCenter()).getContent();
+        List<Button> resultat = ((Parent) colonne).getChildrenUnmodifiable().stream()
                 .filter(n -> n instanceof Button).map(n -> (Button) n).toList();
+        return java.util.stream.Stream.concat(resultat.stream(), java.util.stream.Stream.of((Button) panneauActions.getBottom()))
+                .toList();
     }
 
     private Button bouton(String texte) {
