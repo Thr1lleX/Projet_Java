@@ -93,8 +93,6 @@
 
 **Sprint 2, à finir**
 - **Terminés** : indicateurs de performance, suggestion de membre et tests d’intégration du marché avec les bilans produits par le gestionnaire (Mat-rgb66).
-- Interface console, à partir du socle : création (membres, contrats, équipements) sur la branche `console-creation`, simulation et marché sur `console-simulation`, dont les **offres passées à la main**. Décidé le 30/12 : la quantité proposée n'est jamais modifiée ; une offre supérieure à l'énergie disponible est refusée ; une offre sans preneur expire à la fin de l'heure ; le gestionnaire lit `getOffresActives()`. À confirmer : un membre qui a passé une offre manuelle n'a pas d'offre automatique cette heure-là.
-- Alerte `PANNE_EQUIPEMENT` : le type existe, mais rien ne la déclenche. Décidé le 30/12 : elle signale une panne effective d'un équipement, jamais une baisse de production due à la météo.
 - **Corrigés le 30/12** (Mat-rgb66, PR #12) : le résidu du vendeur tient compte de l'énergie injectée, pertes comprises (`Transaction.getQuantiteInjectee()`) ; le déficit d'un membre au contrat invalide est enregistré, donc il ne compte plus comme de l'autoconsommation. Tests de non-régression à écrire.
 - `suggererMembre(EXCEDENT)` peut proposer un membre au contrat expiré, qui ne peut pas échanger : à exclure.
 - Aucune alerte `CONTRAT_EN_DEFAUT` pendant la simulation : `EtapeMarche` écarte le membre avant l'appariement, seul endroit où l'alerte est émise.
@@ -107,9 +105,7 @@
 **Décision d’équipe prise le 30/12**
 - **La batterie communautaire** prend et rend l'énergie gratuitement : simplification conservée, à présenter comme une limite dans le rapport.
 
-**Sprint 3 (25 à 39 h)** : interface JavaFX (réseau, carnet d'ordres, alertes), bilinguisme avec `ResourceBundle`, couverture ≥ 90 % sur tout le projet, Javadoc du reste, SonarQube ou Codacy.
-
-**Sprint 4 (15 à 23 h)** : rapport, diagrammes de classes et de composants, journal des prompts, métacognition, PPTX, répétition.
+**Sprint 3 (15 à 23 h)** : rapport, diagrammes de classes et de composants, journal des prompts, métacognition, PPTX, répétition.
 
 **Estimation globale faite le 26/12** : 75 à 110 h à ce moment-là, tenable à 4 (3 à 4 h par jour chacun).
 
