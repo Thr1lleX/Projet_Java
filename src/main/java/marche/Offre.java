@@ -4,6 +4,8 @@ import exceptions.OffreInvalideException;
 import membres.MembreCommunaute;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
+
 /**
  * Ordre déposé dans le carnet du marché (vente ou achat).
  * La quantité restante diminue au fil des transactions.
@@ -11,7 +13,7 @@ import reseau.ZoneReseau;
  * Pour une vente, la quantité est celle qu'on envoie dans le réseau. Pour un achat, c'est celle
  * qu'on reçoit, donc sans les pertes. Dans les deux cas le prix limite est celui du kWh livré.
  */
-public class Offre {
+public class Offre implements Serializable {
 
     /** Membre qui a émis l'offre. */
     private final MembreCommunaute membreEmetteur;

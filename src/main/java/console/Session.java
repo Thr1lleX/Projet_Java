@@ -4,7 +4,11 @@ import membres.MembreCommunaute;
 import simulation.GestionnaireCommunaute;
 import simulation.ScenarioDemonstration;
 import simulation.PasDeTemps;
+import sauvegarde.EtatSimulation;
+import sauvegarde.Sauvegarde;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -19,8 +23,11 @@ public final class Session {
 
     /** Gestionnaire de la simulation en cours. */
     private GestionnaireCommunaute gestionnaire;
-    /** Fait avancer la simulation en cours d'une heure. */
-    private Runnable avancement;
+    /**
+     * Scénario en cours, ou {@code null} si la communauté a été créée à la main. On en a
+     * besoin pour avancer : c'est lui qui rebranche la voiture le soir.
+     */
+    private ScenarioDemonstration scenario;
     /** Nom de chaque membre, dans l'ordre d'ajout. */
     private final Map<MembreCommunaute, String> noms = new LinkedHashMap<>();
 
@@ -31,9 +38,8 @@ public final class Session {
 
     /** Remplace la simulation en cours par un scénario de démonstration neuf. */
     public void chargerScenario() {
-        ScenarioDemonstration scenario = new ScenarioDemonstration();
+        this.scenario = new ScenarioDemonstration();
         this.gestionnaire = scenario.getGestionnaire();
-        this.avancement = scenario::simulerHeure;
         // gestion des noms
         noms.clear();
         noms.put(scenario.getMaisonSolaire(), "Maison solaire");
@@ -61,7 +67,7 @@ public final class Session {
         }
 
         this.gestionnaire = nouveau;
-        this.avancement = nouveau::simuler;
+        this.scenario = null;
         noms.clear();
     }
 
@@ -91,7 +97,36 @@ public final class Session {
 
     /** Fait avancer la simulation en cours d'une heure. */
     public void avancerUneHeure() {
-        avancement.run();
+        if (scenario == null) {
+            gestionnaire.simuler();
+        } else {
+            scenario.simulerHeure();
+        }
+    }
+
+    /**
+     * Enregistre la simulation en cours dans un fichier, sans la modifier.
+     *
+     * @param fichier fichier à écrire, remplacé s'il existe déjà
+     * @throws IOException si l'écriture échoue
+     */
+    public void sauvegarder(Path fichier) throws IOException {
+        Sauvegarde.ecrire(new EtatSimulation(gestionnaire, scenario, noms), fichier);
+    }
+
+    /**
+     * Remplace la simulation en cours par celle d'un fichier. Si la lecture échoue, la
+     * simulation en cours n'est pas touchée.
+     *
+     * @param fichier fichier écrit par {@link #sauvegarder}
+     * @throws IOException si le fichier est absent ou illisible
+     */
+    public void reprendre(Path fichier) throws IOException {
+        EtatSimulation etat = Sauvegarde.lire(fichier);
+        this.gestionnaire = etat.gestionnaire();
+        this.scenario = etat.scenario();
+        noms.clear();
+        noms.putAll(etat.noms());
     }
 
     /**

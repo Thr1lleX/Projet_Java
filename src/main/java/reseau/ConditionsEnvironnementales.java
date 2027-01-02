@@ -1,7 +1,9 @@
 package reseau;
 
+import java.io.Serializable;
+
 /** Conditions météo influençant la production (ensoleillement, vent) et le chauffage (température). */
-public class ConditionsEnvironnementales {
+public class ConditionsEnvironnementales implements Serializable {
 
     /** Ensoleillement, en W/m², positif ou nul. */
     private double ensoleillement;

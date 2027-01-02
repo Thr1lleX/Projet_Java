@@ -4,6 +4,7 @@ package simulation;
 import membres.MembreCommunaute;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -12,7 +13,7 @@ import java.util.Map;
 /**
  * Bilan énergétique immuable transmis au marché pour un instant de simulation.
  */
-public final class BilanHoraire {
+public final class BilanHoraire implements Serializable {
 
     /** Début de l'heure décrite. */
     private final LocalDateTime instant;

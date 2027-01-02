@@ -1,9 +1,10 @@
 package reseau;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /** Alerte immuable émise par une {@link ZoneReseau} (ex. surcharge). */
-public final class AlerteReseau {
+public final class AlerteReseau implements Serializable {
 
     /** Instant simulé de l'alerte. */
     private final LocalDateTime horodatage;

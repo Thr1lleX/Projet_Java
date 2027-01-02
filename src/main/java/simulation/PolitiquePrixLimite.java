@@ -3,11 +3,12 @@ package simulation;
 import exceptions.ContratInvalideException;
 import membres.MembreCommunaute;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /** Fournit le prix limite en €/kWh à appliquer aux offres d'un membre. */
 @FunctionalInterface
-public interface PolitiquePrixLimite {
+public interface PolitiquePrixLimite extends Serializable {
 
     /**
      * Calcule le prix limite applicable au membre à l'instant indiqué.

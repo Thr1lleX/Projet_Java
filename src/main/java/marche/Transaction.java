@@ -1,10 +1,11 @@
 package marche;
 
 import membres.MembreCommunaute;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /** Échange d'énergie entre un vendeur et un acheteur. */
-public class Transaction {
+public class Transaction implements Serializable {
 
     /** Instant simulé de l'échange. */
     private final LocalDateTime horodatage;

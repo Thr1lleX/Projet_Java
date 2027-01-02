@@ -8,6 +8,7 @@ import reseau.Position;
 import reseau.TypeAlerte;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,7 +23,7 @@ import java.util.List;
  * gros pour la place qui reste, on le réduit au lieu de le refuser. Le contrat est vérifié deux
  * fois parce qu'il peut expirer entre le dépôt de l'offre et l'échange.
  */
-public class MarcheEnergie {
+public class MarcheEnergie implements Serializable {
 
     /** Offres de vente du carnet. */
     private final List<Offre> offresVente = new ArrayList<>();
@@ -32,6 +33,8 @@ public class MarcheEnergie {
     private final List<Transaction> transactions = new ArrayList<>();
     /** Stratégie de tarification courante. */
     private StrategieTarification strategie;
+    /** Décide dans quel ordre on essaie les échanges. */
+    private final OptimiseurEchange optimiseur = new OptimiseurEchange(new AppariementParPrix());
 
     /**
      * Crée un marché dont le carnet est vide.
@@ -56,6 +59,9 @@ public class MarcheEnergie {
 
     /** {@return la stratégie de tarification courante} */
     public StrategieTarification getStrategie() { return strategie; }
+
+    /** {@return l'optimiseur, qui permet de changer l'ordre des échanges} */
+    public OptimiseurEchange getOptimiseur() { return optimiseur; }
 
     /**
      * Ajoute une offre au carnet.
@@ -96,9 +102,9 @@ public class MarcheEnergie {
     }
 
     /**
-     * Fait les échanges possibles entre les offres du carnet. Ceux qui paient le plus sont
-     * servis d'abord, chez les vendeurs les moins chers, et on s'arrête quand le réseau est
-     * plein.
+     * Fait les échanges possibles entre les offres du carnet, dans l'ordre proposé par
+     * l'{@link OptimiseurEchange}, et on s'arrête quand le réseau est plein. Par défaut, ceux qui
+     * paient le plus sont servis d'abord, chez les vendeurs les moins chers.
      *
      * @param zone    zone réseau où passent les échanges
      * @param instant heure simulée
@@ -116,26 +122,25 @@ public class MarcheEnergie {
         return cycle;
     }
 
-    /** Essaie tous les couples acheteur / vendeur, le carnet étant déjà trié. */
+    /** Essaie toutes les paires dans l'ordre de l'optimiseur, le carnet étant déjà trié par prix. */
     private List<Transaction> apparier(ZoneReseau zone, LocalDateTime instant) {
         List<Transaction> cycle = new ArrayList<>();
-        // On boucle sur des copies : verifierContrat peut retirer une offre du carnet en route.
-        List<Offre> achats = new ArrayList<>(demandesAchat);
-        List<Offre> ventes = new ArrayList<>(offresVente);
+        // La liste de paires est à part : verifierContrat peut retirer une offre du carnet en route.
+        List<Paire> paires = optimiseur.proposer(offresVente, demandesAchat, transactions);
 
-        for (Offre achat : achats) {
-            for (Offre vente : ventes) {
-                if (sontCompatibles(vente, achat)) {
-                    double prix = strategie.calculerPrix(offresVente, demandesAchat, achat, instant);
-                    double partLivree = calculerPartLivree(vente, achat, zone);
-                    boolean prixAccepte = prix >= vente.getPrixLimite() && prix <= achat.getPrixLimite();
+        for (Paire paire : paires) {
+            Offre vente = paire.vente();
+            Offre achat = paire.achat();
+            if (sontCompatibles(vente, achat)) {
+                double prix = strategie.calculerPrix(offresVente, demandesAchat, achat, instant);
+                double partLivree = calculerPartLivree(vente, achat, zone);
+                boolean prixAccepte = prix >= vente.getPrixLimite() && prix <= achat.getPrixLimite();
 
-                    if (prixAccepte && partLivree > 0) {
-                        Transaction t = echanger(vente, achat, prix, partLivree, zone, instant);
-                        cycle.add(t);
-                        if (t.getStatut() == StatutTransaction.REJETEE_RESEAU) {
-                            return cycle; // plus de place dans le réseau
-                        }
+                if (prixAccepte && partLivree > 0) {
+                    Transaction t = echanger(vente, achat, prix, partLivree, zone, instant);
+                    cycle.add(t);
+                    if (t.getStatut() == StatutTransaction.REJETEE_RESEAU) {
+                        return cycle; // plus de place dans le réseau
                     }
                 }
             }

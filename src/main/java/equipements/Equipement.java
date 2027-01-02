@@ -3,10 +3,11 @@ package equipements;
 import reseau.ConditionsEnvironnementales;
 import reseau.ZoneReseau;
 
+import java.io.Serializable;
 import java.util.UUID;
 
 /** Racine de la hiérarchie : identité, nom et zone réseau de rattachement. */
-public abstract class Equipement {
+public abstract class Equipement implements Serializable {
 
     /** Identifiant unique, généré à la création. */
     private final UUID id;

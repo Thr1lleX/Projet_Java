@@ -1,5 +1,7 @@
 package simulation;
 
+import java.io.Serializable;
+
 /**
  * Données énergétiques d'un membre pour une heure. Les énergies sont en kWh, côté réseau.
  * <p>
@@ -18,7 +20,7 @@ public record BilanMembre(
         double consommation,
         double charge,
         double decharge,
-        double bilanRestant) {
+        double bilanRestant) implements Serializable {
 
     /**
      * Vérifie les valeurs. La cohérence du bilan restant est contrôlée par {@link BilanHoraire},

@@ -54,7 +54,13 @@ public final class MenuPrincipal {
                 new ActionIndicateurs(),
 
                 // Général
-                new ActionChargerScenario());
+                new ActionChargerScenario(),
+                new ActionSauvegarder(),
+                new ActionReprendreSauvegarde(),
+
+                // Extensions
+                new ActionChoisirAppariement(),
+                new ActionPrevision());
     }
 
     /**
