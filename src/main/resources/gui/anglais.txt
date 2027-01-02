@@ -1,0 +1,273 @@
+# Traduction de l'interface graphique : français => anglais
+# {1}, {2}... sont les parties variables. Les modèles sont essayés dans l'ordre du fichier.
+
+# --- Menu ---
+Créer une nouvelle communauté => Create a new community
+Ajouter un membre et son contrat => Add a member and contract
+Ajouter un équipement à un membre => Add equipment to a member
+Ajouter une batterie communautaire => Add a community battery
+Mettre en marche, arrêter ou programmer un appareil => Start, stop or schedule a device
+Avancer d'une heure => Advance one hour
+Avancer d'un jour => Advance one day
+Passer une offre sur le marché => Place a market offer
+Consulter les membres et leurs soldes => View members and balances
+Consulter l'historique énergétique d'un membre => View a member's energy history
+Consulter les transactions => View transactions
+Consulter les alertes => View alerts
+Consulter les indicateurs et les suggestions => View indicators and suggestions
+Recharger le scénario de démonstration => Reload the demo scenario
+Sauvegarder la simulation => Save the simulation
+Reprendre une simulation sauvegardée => Load a saved simulation
+Choisir qui le marché sert en premier => Choose who the market serves first
+Prévoir les 24 prochaines heures => Forecast the next 24 hours
+
+# --- Statuts et alertes ---
+PROPOSEE => PROPOSED
+ACCEPTEE => ACCEPTED
+EXECUTEE => EXECUTED
+ANNULEE => CANCELLED
+REJETEE_RESEAU => REJECTED_BY_GRID
+SURCHARGE => OVERLOAD
+PANNE_EQUIPEMENT => EQUIPMENT_FAILURE
+CONTRAT_EN_DEFAUT => INVALID_CONTRACT
+proposée => proposed
+acceptée => accepted
+exécutée => executed
+annulée => cancelled
+rejetée, réseau saturé => rejected, grid full
+surcharge du réseau => grid overload
+panne d'équipement => equipment failure
+contrat en défaut => invalid contract
+vente => sale
+achat => purchase
+
+# --- Questions générales ---
+Votre choix => Your choice
+Oui => Yes
+Non => No
+Membre : => Member:
+Erreur : la saisie ne peut pas être vide. => Error: the answer cannot be empty.
+Erreur : veuillez saisir un entier valide. => Error: please enter a valid integer.
+Erreur : veuillez saisir un nombre valide. => Error: please enter a valid number.
+Erreur : date attendue au format AAAA-MM-JJ. => Error: the date must be written YYYY-MM-DD.
+Erreur : l'entier doit être compris entre {1} et {2}. => Error: the integer must be between {1} and {2}.
+Erreur : le nombre doit être compris entre {1} et {2}. => Error: the number must be between {1} and {2}.
+Erreur : au plus tôt {1}. => Error: not before {1}.
+{1} - date (AAAA-MM-JJ) => {1} - date (YYYY-MM-DD)
+{1} - heure (0 à 23) => {1} - hour (0 to 23)
+Limiter aux {1} dernières heures ? => Show only the last {1} hours?
+
+# --- Communauté ---
+La simulation en cours sera remplacée. Entrée garde la valeur entre crochets. => The current simulation will be replaced. Enter keeps the value in brackets.
+La simulation en cours sera remplacée. => The current simulation will be replaced.
+Premier jour simulé (AAAA-MM-JJ) => First simulated day (YYYY-MM-DD)
+Capacité du réseau local (kWh par heure) => Local grid capacity (kWh per hour)
+Part d'énergie perdue par km (0 à 1) => Share of energy lost per km (0 to 1)
+Ensoleillement à midi (W/m²) => Sunlight at noon (W/m²)
+Vitesse du vent (m/s) => Wind speed (m/s)
+Température moyenne (°C) => Average temperature (°C)
+Écart entre la moyenne et le maximum (°C) => Gap between average and maximum (°C)
+Communauté créée. Ajoutez maintenant des membres et leurs équipements. => Community created. Now add members and their equipment.
+Scénario de démonstration chargé. => Demo scenario loaded.
+Règle de prix du marché : => Market pricing rule:
+Prix fixe communautaire => Fixed community price
+Enchère : chaque acheteur paie son prix limite => Auction: each buyer pays their limit price
+Dynamique, selon l'heure et l'équilibre offre / demande => Dynamic, based on the hour and the supply / demand balance
+Prix des échanges (€/kWh) => Trading price (€/kWh)
+Prix de base (€/kWh) => Base price (€/kWh)
+
+# --- Membres et contrats ---
+Nom du membre : => Member name:
+Erreur : ce nom est déjà utilisé. => Error: this name is already used.
+Position est-ouest (km) => East-west position (km)
+Position nord-sud (km) => North-south position (km)
+Solde de départ (€) => Starting balance (€)
+{1} a rejoint la communauté, sans équipement pour l'instant. => {1} joined the community, with no equipment yet.
+Profil : => Profile:
+Résidentiel => Residential
+Professionnel => Professional
+Nombre d'occupants (1 à 50) => Number of occupants (1 to 50)
+Volume contractuel minimal (kWh) => Minimum contract volume (kWh)
+Contrat : => Contract:
+Fixe => Fixed
+Variable, selon l'heure => Variable, based on the hour
+Communautaire, tarif préférentiel => Community, preferential rate
+Prix du contrat (€/kWh) => Contract price (€/kWh)
+Début du contrat (AAAA-MM-JJ) => Contract start (YYYY-MM-DD)
+Fin du contrat, incluse (AAAA-MM-JJ) => Contract end, included (YYYY-MM-DD)
+Erreur : la fin ne peut pas précéder le début. => Error: the end cannot be before the start.
+Aucun membre. => No member.
+{1} : solde {2}, contrat du {3} au {4} (EXPIRÉ) => {1}: balance {2}, contract from {3} to {4} (EXPIRED)
+{1} : solde {2}, contrat du {3} au {4} (pas encore commencé) => {1}: balance {2}, contract from {3} to {4} (not started yet)
+{1} : solde {2}, contrat du {3} au {4} => {1}: balance {2}, contract from {3} to {4}
+Offre en attente : {1} de {2} à {3} => Pending offer: {1} of {2} at {3}
+Commun : {1} => Shared: {1}
+
+# --- Équipements ---
+Équipement : => Equipment:
+Panneau solaire => Solar panel
+Éolienne => Wind turbine
+Hydrolienne => Tidal turbine
+Cogénération => Cogeneration
+Batterie => Battery
+Véhicule électrique V2G => V2G electric vehicle
+Chauffe-eau => Water heater
+Lave-linge => Washing machine
+Pompe à chaleur => Heat pump
+Nom de l'équipement => Equipment name
+Nom de la batterie => Battery name
+{1} ajoutée, vide, au service de tous les membres. => {1} added, empty, shared by all members.
+Mettre en marche (ou brancher) maintenant ? => Start (or plug in) now?
+Ajouté à {1} : {2}. => Added to {1}: {2}.
+Puissance crête (kW) => Peak power (kW)
+Surface (m²) => Area (m²)
+Rendement (0 à 1) => Efficiency (0 to 1)
+Puissance nominale (kW) => Rated power (kW)
+Vent de démarrage (m/s) => Cut-in wind speed (m/s)
+Vent de puissance nominale (m/s) => Rated wind speed (m/s)
+Vent de coupure (m/s) => Cut-out wind speed (m/s)
+Puissance électrique (kW) => Electric power (kW)
+Capacité (kWh) => Capacity (kWh)
+Capacité perdue par cycle (%) => Capacity lost per cycle (%)
+Puissance de charge et de décharge (kW) => Charging and discharging power (kW)
+Puissance de charge (kW) => Charging power (kW)
+Réserve pour le trajet (kWh) => Reserve for the trip (kWh)
+Charge actuelle (kWh) => Current charge (kWh)
+Puissance (kW) => Power (kW)
+Volume du ballon (L) => Tank volume (L)
+Température de consigne (°C) => Target temperature (°C)
+Température de l'eau froide (°C) => Cold water temperature (°C)
+Eau chaude utilisée par heure (L) => Hot water used per hour (L)
+Pertes thermiques par heure (0 à 1) => Heat losses per hour (0 to 1)
+Température de la pièce (°C) => Room temperature (°C)
+Durée d'un cycle (h) => Cycle duration (h)
+Puissance électrique maximale (kW) => Maximum electric power (kW)
+COP à la température de référence => COP at the reference temperature
+Variation du COP par degré => COP change per degree
+Température de référence du COP (°C) => COP reference temperature (°C)
+Déperditions du logement (kW/°C) => Heat loss of the home (kW/°C)
+
+# --- Pilotage ---
+Appareil : => Device:
+Commande : => Command:
+Mettre en marche / brancher => Start / plug in
+Arrêter / débrancher => Stop / unplug
+Programmer un démarrage, ou le départ d'un véhicule => Schedule a start, or a vehicle departure
+Démarrage souhaité => Preferred start
+Démarrage au plus tard => Latest start
+Départ => Departure
+Démarrage => Start
+Nouvel état : {1}. => New state: {1}.
+en marche => running
+à l'arrêt => stopped
+branché => plugged in
+débranché => unplugged
+état inconnu => unknown state
+
+# --- Simulation et marché ---
+{1} : production {2}, consommation {3}, échangé {4}, manque {5}, alertes : {6} => {1}: production {2}, consumption {3}, traded {4}, shortage {5}, alerts: {6}
+Offre refusée : {1}, {2} de {3}, disponible {4} => Offer refused: {1}, {2} of {3}, available {4}
+{1} -> {2}, {3} à {4} = {5} ({6}) => {1} -> {2}, {3} at {4} = {5} ({6})
+Aucune transaction. => No transaction.
+Aucune alerte. => No alert.
+contrat non valide : {1} => invalid contract: {1}
+surcharge du réseau, {1} => grid overload, {1}
+panne d'équipement, {1} => equipment failure, {1}
+contrat en défaut, {1} => invalid contract, {1}
+Sens de l'offre : => Offer side:
+Prix minimal (€/kWh livré) => Minimum price (€/kWh delivered)
+Prix maximal (€/kWh) => Maximum price (€/kWh)
+Aucune heure simulée pour ce membre : sa quantité disponible est inconnue. => No simulated hour for this member: the available quantity is unknown.
+Disponible pour une vente d'après l'heure précédente : {1}. => Available to sell, based on the previous hour: {1}.
+Disponible pour un achat d'après l'heure précédente : {1}. => Available to buy, based on the previous hour: {1}.
+Quantité (kWh) => Quantity (kWh)
+Attention : l'offre sera refusée si la situation n'a pas changé. => Warning: the offer will be refused if the situation has not changed.
+Offre enregistrée pour l'heure du {1}. Elle expire à la fin de cette heure. => Offer recorded for the hour {1}. It expires at the end of that hour.
+{1} ne peut pas échanger, son contrat est valable du {2} au {3} => {1} cannot trade, their contract is valid from {2} to {3}
+Aucune heure simulée pour ce membre. => No simulated hour for this member.
+Énergies en kWh ; marché : à vendre (+) ou à acheter (-). => Energy in kWh; market: to sell (+) or to buy (-).
+heure produit consommé stocké déstocké marché => hour              produced   consumed     stored   released     market
+
+# --- Indicateurs, appariement et prévision ---
+Aucune heure simulée : avancez d'abord d'une heure ou d'un jour. => No simulated hour: advance one hour or one day first.
+Autoconsommation collective : {1} => Collective self-consumption: {1}
+Gains grâce au marché (économies d'achat et revenus de vente) : => Market gains (purchase savings and sales revenue):
+Communauté : {1} => Community: {1}
+D'après la dernière heure simulée : => Based on the last simulated hour:
+pour absorber un excédent : {1} => to absorb a surplus: {1}
+pour combler un déficit : {1} => to cover a shortage: {1}
+personne => nobody
+Échanges depuis le début : {1} livrés, {2} perdus en ligne. => Trades since the start: {1} delivered, {2} lost in the lines.
+Qui servir en premier : => Who to serve first:
+Meilleur prix : l'acheteur qui paie le plus d'abord => Best price: the highest bidder first
+Moins de pertes : les membres les plus proches d'abord => Fewer losses: the closest members first
+Équité : les membres qui ont le moins échangé d'abord => Fairness: the members who traded least first
+Règle appliquée à partir de la prochaine heure. => Rule applied from the next hour.
+Prévision pour : => Forecast for:
+Toute la communauté => The whole community
+Moyenne des jours déjà simulés, en kWh, sans les batteries ni les voitures. => Average of the days already simulated, in kWh, without batteries or cars.
+heure produit consommé solde => hour              produced   consumed    balance
+Plus gros manque attendu : {1} à {2}. => Largest expected shortage: {1} at {2}.
+Prévision impossible : il faut au moins un jour simulé pour chaque membre => Forecast impossible: each member needs at least one simulated day
+
+# --- Sauvegarde ---
+Nom de la sauvegarde => Save name
+Cette sauvegarde existe déjà, la remplacer ? => This save already exists, replace it?
+Sauvegarde abandonnée. => Save cancelled.
+Simulation sauvegardée dans {1}. => Simulation saved in {1}.
+Sauvegarde impossible ({1}) => Save failed ({1})
+Aucune sauvegarde pour l'instant. => No save yet.
+Sauvegarde à reprendre : => Save to load:
+Simulation reprise à l'instant {1}. => Simulation resumed at {1}.
+Le nom ne peut contenir que des lettres, des chiffres, des espaces, - et _ => The name can only contain letters, digits, spaces, - and _
+Fichier introuvable : {1} => File not found: {1}
+Sauvegarde illisible : fichier abîmé, ou créé avec une autre version du programme => Unreadable save: damaged file, or created with another version of the program
+
+# --- Erreurs du noyau ---
+Aucun membre dans la communauté, ajoutez-en un d'abord => No member in the community, add one first
+Aucun appareil pilotable dans la communauté => No controllable device in the community
+Nom de membre obligatoire => A member name is required
+Nom déjà utilisé : {1} => Name already used: {1}
+Nom obligatoire => A name is required
+La date de fin précède la date de début => The end date is before the start date
+Prix négatif interdit => The price cannot be negative
+Prix de base négatif interdit => The base price cannot be negative
+Tarif négatif interdit => The rate cannot be negative
+Solde initial inférieur au seuil de découvert => The starting balance is below the overdraft limit
+Solde insuffisant : solde={1}, opération={2}, seuil de découvert={3} => Insufficient balance: balance={1}, operation={2}, overdraft limit={3}
+Contrat {1} non valide le {2} : valable du {3} au {4} => Contract {1} not valid on {2}: valid from {3} to {4}
+Au moins 1 occupant => At least 1 occupant
+Volume négatif interdit => The volume cannot be negative
+L'heure limite ne peut pas être antérieure au début souhaité => The deadline cannot be before the preferred start
+Il faut 0 <= ventMin < ventNominal < ventMax => Wind speeds must satisfy 0 <= cut-in < rated < cut-out
+volume de ballon invalide => Invalid tank volume
+Valeur de k non physique => Impossible value for the heat losses
+Valeur de volume utilisé non cohérente => Inconsistent volume of hot water used
+Durée de cycle invalide => Invalid cycle duration
+Surface > 0 requise => The area must be > 0
+Valeur de kLogement non physique => Impossible value for the heat loss of the home
+Valeur de copReference non physique => Impossible value for the reference COP
+Puissance > 0 requise => The power must be > 0
+Puissance nominale > 0 requise => The rated power must be > 0
+Puissance maximale > 0 requise => The maximum power must be > 0
+Capacité > 0 requise => The capacity must be > 0
+la reserve minimale n'est pas bornée correctement => The minimum reserve is out of range
+La quantité doit être strictement positive => The quantity must be strictly positive
+Le prix limite ne peut pas être négatif => The limit price cannot be negative
+Ensoleillement négatif interdit => The sunlight cannot be negative
+Vitesse du vent négative interdite => The wind speed cannot be negative
+Ensoleillement max invalide => Invalid maximum sunlight
+Vent invalide => Invalid wind speed
+Température moyenne invalide => Invalid average temperature
+Amplitude invalide => Invalid temperature gap
+
+# --- Morceaux de phrase, à garder en dernier car ils correspondent à beaucoup de lignes ---
+- {1} => - {1}
+{1}, démarrage {2} au plus tard {3} => {1}, starting {2}, at the latest {3}
+{1}, démarrage {2} => {1}, starting {2}
+{1} au plus tard {2} => {1}, at the latest {2}
+{1}, départ {2} => {1}, leaving {2}
+{1}, charge {2} => {1}, charge {2}
+charge {1} sur {2} => charge {1} out of {2}
+Erreur : {1} => Error: {1}
+{1} : {2} => {1}: {2}

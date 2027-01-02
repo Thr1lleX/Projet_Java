@@ -43,3 +43,6 @@ Thumbs.db
 
 # Maven
 target/
+
+# Simulations enregistrées par l'application
+sauvegardes/

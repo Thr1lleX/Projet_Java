@@ -15,5 +15,5 @@ Prérequis : un JDK (version fixée dans `pom.xml`, propriété `java.version`).
 
 ## Structure
 
-- `src/main/java` : code de l'application, un paquet par domaine (`contrats`, `equipements`, `exceptions`, `interfaces`, `marche`, `membres`, `reseau`, `simulation`).
+- `src/main/java` : code de l'application, un paquet par domaine (`contrats`, `equipements`, `exceptions`, `interfaces`, `marche`, `membres`, `reseau`, `sauvegarde`, `simulation`, `console`, `gui`).
 - `src/test/java` : tests unitaires JUnit 5, en miroir des paquets de `src/main/java`.

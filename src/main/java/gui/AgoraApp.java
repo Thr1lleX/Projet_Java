@@ -40,6 +40,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
@@ -49,25 +50,38 @@ import java.util.regex.Pattern;
 /** Interface JavaFX : réutilise les actions de la console, les questions deviennent des fenêtres. */
 public class AgoraApp extends Application {
 
+    /** Ligne d'une liste de choix de la console : un numéro, puis un texte. */
     private static final Pattern OPTION = Pattern.compile("^(\\d+)\\. (.+)$");
 
+    /** Langue affichée, français par défaut. */
     private static boolean anglais;
+    /** Simulation en cours. */
     private final Session session;
     /** Texte affiché par la console et pas encore montré. */
     private final ByteArrayOutputStream tampon = new ByteArrayOutputStream();
+    /** Sortie donnée à la console, qui écrit dans le tampon. */
     private final PrintStream sortie = new PrintStream(tampon, true, StandardCharsets.UTF_8);
 
+    /** Date et heure simulées. */
     private final Label instant = new Label();
+    /** Textes affichés par les actions. */
     private final TextArea journal = new TextArea();
+    /** Onglet des membres. */
     private final TableView<MembreCommunaute> membres = new TableView<>();
+    /** Onglet des transactions, depuis le début de la simulation. */
     private final TableView<Transaction> transactions = new TableView<>();
+    /** Onglet des alertes. */
     private final ListView<String> alertes = new ListView<>();
-
+    /** Onglet des batteries communautaires. */
     private final TableView<Batterie> batteries = new TableView<>();
+    /** Onglet de la carte, avec les échanges de la dernière heure. */
     private final Pane carte = new Pane();
-
+    /** Onglet du carnet d'ordres de la dernière heure. */
     private final TableView<Offre> carnet = new TableView<>();
+    /** Onglet des courbes. */
+    private final TabPane graphiques = new TabPane();
 
+    /** Crée l'interface avec le scénario de démonstration. */
     public AgoraApp() {
         this(new Session());
     }
@@ -76,25 +90,15 @@ public class AgoraApp extends Application {
         this.session = session;
     }
 
+    /** Choisit le texte selon la langue affichée. */
     private static String t(String fr, String en) {
         return anglais ? en : fr;
     }
 
-    private static final Map<String, String> ACTIONS = Map.ofEntries(
-            Map.entry("Créer une nouvelle communauté", "Create a new community"),
-            Map.entry("Ajouter un membre et son contrat", "Add a member and contract"),
-            Map.entry("Ajouter un équipement à un membre", "Add equipment to a member"),
-            Map.entry("Ajouter une batterie communautaire", "Add a community battery"),
-            Map.entry("Mettre en marche, arrêter ou programmer un appareil", "Start, stop or schedule a device"),
-            Map.entry("Avancer d'une heure", "Advance one hour"),
-            Map.entry("Avancer d'un jour", "Advance one day"),
-            Map.entry("Passer une offre sur le marché", "Place a market offer"),
-            Map.entry("Consulter les membres et leurs soldes", "View members and balances"),
-            Map.entry("Consulter l'historique énergétique d'un membre", "View a member's energy history"),
-            Map.entry("Consulter les transactions", "View transactions"),
-            Map.entry("Consulter les alertes", "View alerts"),
-            Map.entry("Consulter les indicateurs et les suggestions", "View indicators and suggestions"),
-            Map.entry("Recharger le scénario de démonstration", "Reload the demo scenario"));
+    /** Traduit un texte venu de la console ou du noyau, qui n'existent qu'en français. */
+    private static String tr(String texte) {
+        return anglais ? Traduction.enAnglais(texte) : texte;
+    }
 
     @Override
     public void start(Stage stage) {
@@ -126,15 +130,13 @@ public class AgoraApp extends Application {
         colonne(transactions, t("Acheteur", "Buyer"), t -> session.getNom(t.getAcheteur()));
         colonne(transactions, "kWh", t -> "%.2f".formatted(t.getQuantite()));
         colonne(transactions, "€/kWh", t -> "%.3f".formatted(t.getPrix()));
-        colonne(transactions, t("Statut", "Status"), t -> t.getStatut().toString());
+        colonne(transactions, t("Statut", "Status"), t -> tr(t.getStatut().toString()));
 
         // Un bouton par action du menu console : une action ajoutée là-bas apparaît ici.
         VBox boutons = new VBox(6);
         boutons.setPadding(new Insets(10));
         for (ActionMenu action : MenuPrincipal.actionsParDefaut()) {
-            Button bouton = new Button(anglais
-                    ? ACTIONS.getOrDefault(action.libelle(), action.libelle())
-                    : action.libelle());
+            Button bouton = new Button(tr(action.libelle()));
             bouton.setMaxWidth(Double.MAX_VALUE);
             bouton.setOnAction(e -> executer(action));
             boutons.getChildren().add(bouton);
@@ -151,6 +153,8 @@ public class AgoraApp extends Application {
         Button langue = new Button(t("English", "Français"));
         langue.setOnAction(e -> {
             anglais = !anglais;
+            // Pour les nombres, et pour les boutons des fenêtres fournis par JavaFX.
+            Locale.setDefault(anglais ? Locale.UK : Locale.FRANCE);
             AgoraApp vue = new AgoraApp(session);
             vue.journal.setText(journal.getText());
             vue.start(stage);
@@ -210,7 +214,7 @@ public class AgoraApp extends Application {
         }
         ChoiceDialog<String> choix = new ChoiceDialog<>(session.getNom(liste.getFirst()),
                 liste.stream().map(session::getNom).toList());
-        choix.setHeaderText("Quel membre a payé ?");
+        choix.setHeaderText(t("Quel membre a payé ?", "Which member paid?"));
         Optional<String> nom = choix.showAndWait();
         if (nom.isEmpty()) {
             return;
@@ -218,7 +222,7 @@ public class AgoraApp extends Application {
         MembreCommunaute membre = liste.stream()
                 .filter(m -> session.getNom(m).equals(nom.get())).findFirst().orElseThrow();
         TextInputDialog montant = new TextInputDialog();
-        montant.setHeaderText("Montant payé par " + nom.get() + " (€)");
+        montant.setHeaderText(t("Montant payé par ", "Amount paid by ") + nom.get() + " (€)");
         montant.showAndWait().ifPresent(texte -> {
             try {
                 double valeur = Double.parseDouble(texte.trim().replace(',', '.'));
@@ -226,12 +230,13 @@ public class AgoraApp extends Application {
                     throw new NumberFormatException();
                 }
                 membre.mettreAJourSolde(valeur);
-                journal.appendText("> %s crédité de %.2f €\n".formatted(nom.get(), valeur));
+                journal.appendText(t("> %s crédité de %.2f €\n", "> %s credited with €%.2f\n")
+                        .formatted(nom.get(), valeur));
                 rafraichir();
             } catch (NumberFormatException e) {
                 new Alert(Alert.AlertType.ERROR, t("Saisissez un montant positif.", "Enter a positive amount.")).showAndWait();
             } catch (SoldeInsuffisantException e) {
-                new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+                new Alert(Alert.AlertType.ERROR, tr(e.getMessage())).showAndWait();
             }
         });
     }
@@ -292,8 +297,7 @@ public class AgoraApp extends Application {
         carte.getChildren().add(new Text(10, 20, t("Nord en haut, positions en km", "North up, positions in km")));
     }
 
-    private final TabPane graphiques = new TabPane();
-
+    /** Demande un équipement, puis le met en panne ou le répare. Une panne crée une alerte. */
     private void basculerPanne() {
         Map<String, Equipement> choix = new LinkedHashMap<>();
         for (MembreCommunaute m : session.getGestionnaire().getMembres()) {
@@ -333,11 +337,11 @@ public class AgoraApp extends Application {
         Saisie saisie = new Saisie(new Scanner(this::demander), sortie);
         try {
             action.executer(session, saisie);
-            journal.appendText("> " + action.libelle() + "\n" + vider() + "\n");
+            journal.appendText("> " + tr(action.libelle()) + "\n" + tr(vider()) + "\n");
         } catch (NoSuchElementException e) {
-            journal.appendText("> " + action.libelle() + " : annulé\n");
+            journal.appendText("> " + tr(action.libelle()) + t(" : annulé\n", ": cancelled\n"));
         } catch (IllegalArgumentException e) {
-            new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            new Alert(Alert.AlertType.ERROR, tr(e.getMessage())).showAndWait();
         }
         rafraichir();
     }
@@ -350,21 +354,22 @@ public class AgoraApp extends Application {
         for (String ligne : lignes) {
             var m = OPTION.matcher(ligne);
             if (m.matches()) {
-                options.add(ligne);
+                options.add(tr(ligne)); // le numéro ne change pas, c'est lui qu'on renvoie
             }
         }
 
         Optional<String> reponse;
         if (!options.isEmpty() && lignes.getLast().equals("Votre choix")) {
             ChoiceDialog<String> choix = new ChoiceDialog<>(options.getFirst(), options);
-            choix.setHeaderText(String.join("\n", lignes.stream()
+            choix.setHeaderText(tr(String.join("\n", lignes.stream()
                     .filter(l -> !OPTION.matcher(l).matches() && !l.equals("Votre choix"))
-                    .toList()));
+                    .toList())));
             reponse = choix.showAndWait().map(o -> o.substring(0, o.indexOf('.')));
         } else {
             TextInputDialog saisieTexte = new TextInputDialog();
-            saisieTexte.setHeaderText(texte);
-            saisieTexte.setContentText("Réponse (vide = valeur entre crochets) :");
+            saisieTexte.setHeaderText(tr(texte));
+            saisieTexte.setContentText(t("Réponse (vide = valeur entre crochets) :",
+                    "Answer (empty = value in brackets):"));
             reponse = saisieTexte.showAndWait();
         }
 
@@ -400,11 +405,16 @@ public class AgoraApp extends Application {
             transactions.getItems().addAll(resultat.getTransactions());
         }
         for (AlerteReseau a : gestionnaire.getZoneReseau().getAlertes()) {
-            alertes.getItems().add(a.getHorodatage() + " : " + a.getType()
+            alertes.getItems().add(a.getHorodatage() + " : " + tr(a.getType().toString())
                     + " (" + "%.2f".formatted(a.getFluxConcerne()) + " kWh)");
         }
     }
 
+    /**
+     * Lance l'interface graphique.
+     *
+     * @param args non utilisés
+     */
     public static void main(String[] args) {
         launch(args);
     }

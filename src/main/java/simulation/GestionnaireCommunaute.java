@@ -58,13 +58,8 @@ public class GestionnaireCommunaute implements Serializable {
     private final PasDeTemps pas;
     /** Début de la prochaine heure à simuler. */
     private LocalDateTime instantCourant;
+    /** Charge (kWh) de chaque batterie en état de marche, une table par heure simulée. */
     private final List<Map<Batterie, Double>> histCharges = new ArrayList<>();
-
-    /** Charge (kWh) de chaque batterie à la fin de chaque heure simulée. */
-    public List<Map<Batterie, Double>> getHistCharges() {
-        return Collections.unmodifiableList(histCharges);
-    }
-
     /** Bilans énergétiques, un par heure simulée. */
     private final List<BilanHoraire> histBilans = new ArrayList<>();
 
@@ -186,6 +181,11 @@ public class GestionnaireCommunaute implements Serializable {
     /** {@return l'instant de la prochaine heure à simuler} */
     public LocalDateTime getInstantCourant() {
         return instantCourant;
+    }
+
+    /** {@return la charge (kWh) des batteries à la fin de chaque heure simulée (liste non modifiable)} */
+    public List<Map<Batterie, Double>> getHistCharges() {
+        return Collections.unmodifiableList(histCharges);
     }
 
     /** {@return les bilans énergétiques, un par heure simulée, dans l'ordre (non modifiable)} */
