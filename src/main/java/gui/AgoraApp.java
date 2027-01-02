@@ -12,6 +12,13 @@ import reseau.Position;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import console.ActionMenu;
+import equipements.Equipement;
+import javafx.scene.shape.Line;
+import javafx.scene.shape.Polygon;
+import marche.Offre;
+import marche.StatutTransaction;
+import marche.TypeOffre;
+import reseau.TypeAlerte;
 import console.MenuPrincipal;
 import console.Saisie;
 import console.Session;
@@ -44,7 +51,8 @@ public class AgoraApp extends Application {
 
     private static final Pattern OPTION = Pattern.compile("^(\\d+)\\. (.+)$");
 
-    private final Session session = new Session();
+    private static boolean anglais;
+    private final Session session;
     /** Texte affiché par la console et pas encore montré. */
     private final ByteArrayOutputStream tampon = new ByteArrayOutputStream();
     private final PrintStream sortie = new PrintStream(tampon, true, StandardCharsets.UTF_8);
@@ -58,17 +66,47 @@ public class AgoraApp extends Application {
     private final TableView<Batterie> batteries = new TableView<>();
     private final Pane carte = new Pane();
 
+    private final TableView<Offre> carnet = new TableView<>();
+
+    public AgoraApp() {
+        this(new Session());
+    }
+
+    private AgoraApp(Session session) {
+        this.session = session;
+    }
+
+    private static String t(String fr, String en) {
+        return anglais ? en : fr;
+    }
+
+    private static final Map<String, String> ACTIONS = Map.ofEntries(
+            Map.entry("Créer une nouvelle communauté", "Create a new community"),
+            Map.entry("Ajouter un membre et son contrat", "Add a member and contract"),
+            Map.entry("Ajouter un équipement à un membre", "Add equipment to a member"),
+            Map.entry("Ajouter une batterie communautaire", "Add a community battery"),
+            Map.entry("Mettre en marche, arrêter ou programmer un appareil", "Start, stop or schedule a device"),
+            Map.entry("Avancer d'une heure", "Advance one hour"),
+            Map.entry("Avancer d'un jour", "Advance one day"),
+            Map.entry("Passer une offre sur le marché", "Place a market offer"),
+            Map.entry("Consulter les membres et leurs soldes", "View members and balances"),
+            Map.entry("Consulter l'historique énergétique d'un membre", "View a member's energy history"),
+            Map.entry("Consulter les transactions", "View transactions"),
+            Map.entry("Consulter les alertes", "View alerts"),
+            Map.entry("Consulter les indicateurs et les suggestions", "View indicators and suggestions"),
+            Map.entry("Recharger le scénario de démonstration", "Reload the demo scenario"));
+
     @Override
     public void start(Stage stage) {
-        colonne(membres, "Membre", session::getNom);
-        colonne(membres, "Solde (€)", m -> "%.2f".formatted(m.getSolde()));
-        colonne(membres, "Contrat", m -> decrire(m.getContrat()));
-        colonne(membres, "Équipements", m -> String.join(", ",
-                m.getEquipements().stream().map(e -> e.getNom()).toList()));
+        colonne(membres, t("Membre", "Member"), session::getNom);
+        colonne(membres, t("Solde (€)", "Balance (€)"), m -> "%.2f".formatted(m.getSolde()));
+        colonne(membres, t("Contrat", "Contract"), m -> decrire(m.getContrat()));
+        colonne(membres, t("Équipements", "Equipment"), m -> String.join(", ",
+                m.getEquipements().stream().map(e -> e.getNom() + (e.estEnPanne() ? " ⚠" : "")).toList()));
 
-        colonne(batteries, "Batterie", Batterie::getNom);
-        colonne(batteries, "Charge (kWh)", b -> "%.2f / %.2f".formatted(b.getEtatCharge(), b.getCapaciteEffective()));
-        TableColumn<Batterie, Double> niveau = new TableColumn<>("Niveau");
+        colonne(batteries, t("Batterie", "Battery"), Batterie::getNom);
+        colonne(batteries, t("Charge (kWh)", "Charge (kWh)"), b -> "%.2f / %.2f".formatted(b.getEtatCharge(), b.getCapaciteEffective()));
+        TableColumn<Batterie, Double> niveau = new TableColumn<>(t("Niveau", "Level"));
         niveau.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(
                 c.getValue().getEtatCharge() / c.getValue().getCapaciteEffective()));
         niveau.setCellFactory(c -> new TableCell<>() {
@@ -79,41 +117,63 @@ public class AgoraApp extends Application {
             }
         });
         batteries.getColumns().add(niveau);
-        batteries.setPlaceholder(new Label("Aucune batterie communautaire"));
+        batteries.setPlaceholder(new Label(t("Aucune batterie communautaire", "No community battery")));
         carte.widthProperty().addListener((o, a, b) -> dessinerCarte());
         carte.heightProperty().addListener((o, a, b) -> dessinerCarte());
 
-        colonne(transactions, "Heure", t -> t.getHorodatage().toString());
-        colonne(transactions, "Vendeur", t -> session.getNom(t.getVendeur()));
-        colonne(transactions, "Acheteur", t -> session.getNom(t.getAcheteur()));
+        colonne(transactions, t("Heure", "Time"), t -> t.getHorodatage().toString());
+        colonne(transactions, t("Vendeur", "Seller"), t -> session.getNom(t.getVendeur()));
+        colonne(transactions, t("Acheteur", "Buyer"), t -> session.getNom(t.getAcheteur()));
         colonne(transactions, "kWh", t -> "%.2f".formatted(t.getQuantite()));
         colonne(transactions, "€/kWh", t -> "%.3f".formatted(t.getPrix()));
-        colonne(transactions, "Statut", t -> t.getStatut().toString());
+        colonne(transactions, t("Statut", "Status"), t -> t.getStatut().toString());
 
         // Un bouton par action du menu console : une action ajoutée là-bas apparaît ici.
         VBox boutons = new VBox(6);
         boutons.setPadding(new Insets(10));
         for (ActionMenu action : MenuPrincipal.actionsParDefaut()) {
-            Button bouton = new Button(action.libelle());
+            Button bouton = new Button(anglais
+                    ? ACTIONS.getOrDefault(action.libelle(), action.libelle())
+                    : action.libelle());
             bouton.setMaxWidth(Double.MAX_VALUE);
             bouton.setOnAction(e -> executer(action));
             boutons.getChildren().add(bouton);
         }
 
-        Button recharger = new Button("Créditer un membre (paiement)");
+        Button recharger = new Button(t("Créditer un membre (paiement)", "Credit a member (payment)"));
         recharger.setMaxWidth(Double.MAX_VALUE);
         recharger.setOnAction(e -> crediter());
         boutons.getChildren().addAll(new Separator(), recharger);
+
+        Button panne = new Button(t("Panne / réparation d'équipement", "Break / repair equipment"));
+        panne.setMaxWidth(Double.MAX_VALUE);
+        panne.setOnAction(e -> basculerPanne());
+        Button langue = new Button(t("English", "Français"));
+        langue.setOnAction(e -> {
+            anglais = !anglais;
+            AgoraApp vue = new AgoraApp(session);
+            vue.journal.setText(journal.getText());
+            vue.start(stage);
+        });
+        boutons.getChildren().addAll(panne, langue);
+
+        colonne(carnet, t("Membre", "Member"), o -> session.getNom(o.getMembreEmetteur()));
+        colonne(carnet, t("Sens", "Side"), o -> o.getType() == TypeOffre.VENTE ? t("Vente", "Sell") : t("Achat", "Buy"));
+        colonne(carnet, "kWh", o -> "%.2f".formatted(o.getQuantite()));
+        colonne(carnet, t("Prix limite (€/kWh)", "Limit price (€/kWh)"), o -> "%.3f".formatted(o.getPrixLimite()));
+        carnet.setPlaceholder(new Label(t("Avancez d'une heure pour remplir le carnet", "Advance one hour to fill the book")));
 
         journal.setEditable(false);
         journal.setStyle("-fx-font-family: monospace;");
 
         TabPane onglets = new TabPane(
-                new Tab("Membres", membres),
-                new Tab("Batteries", batteries),
-                new Tab("Carte", carte),
-                new Tab("Transactions", transactions),
-                new Tab("Alertes", alertes));
+                new Tab(t("Membres", "Members"), membres),
+                new Tab(t("Batteries", "Batteries"), batteries),
+                new Tab(t("Carte", "Map"), carte),
+                new Tab(t("Transactions", "Transactions"), transactions),
+                new Tab(t("Alertes", "Alerts"), alertes));
+        onglets.getTabs().addAll(new Tab(t("Carnet d'ordres", "Order book"), carnet),
+                new Tab(t("Graphiques", "Charts"), graphiques));
         onglets.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         SplitPane centre = new SplitPane(onglets, journal);
         centre.setOrientation(javafx.geometry.Orientation.VERTICAL);
@@ -134,18 +194,18 @@ public class AgoraApp extends Application {
 
     private static String decrire(Contrat contrat) {
         String type = switch (contrat) {
-            case ContratFixe c -> "Fixe, %.3f €/kWh".formatted(c.getPrixUnitaireFixe());
-            case ContratVariable c -> "Variable, base %.3f €/kWh".formatted(c.getPrixBase());
-            case ContratCommunautaire c -> "Communautaire, %.3f €/kWh".formatted(c.getTarifPreferentiel());
+            case ContratFixe c -> (t("Fixe", "Fixed") + ", %.3f €/kWh").formatted(c.getPrixUnitaireFixe());
+            case ContratVariable c -> (t("Variable, base ", "Variable, base ") + "%.3f €/kWh").formatted(c.getPrixBase());
+            case ContratCommunautaire c -> (t("Communautaire", "Community") + ", %.3f €/kWh").formatted(c.getTarifPreferentiel());
             default -> contrat.getClass().getSimpleName();
         };
-        return type + " (jusqu'au " + contrat.getDateFin() + ")";
+        return type + t(" (jusqu'au ", " (until ") + contrat.getDateFin() + ")";
     }
 
     private void crediter() {
         List<MembreCommunaute> liste = session.getGestionnaire().getMembres();
         if (liste.isEmpty()) {
-            new Alert(Alert.AlertType.INFORMATION, "Aucun membre dans la communauté.").showAndWait();
+            new Alert(Alert.AlertType.INFORMATION, t("Aucun membre dans la communauté.", "The community has no member.")).showAndWait();
             return;
         }
         ChoiceDialog<String> choix = new ChoiceDialog<>(session.getNom(liste.getFirst()),
@@ -169,7 +229,7 @@ public class AgoraApp extends Application {
                 journal.appendText("> %s crédité de %.2f €\n".formatted(nom.get(), valeur));
                 rafraichir();
             } catch (NumberFormatException e) {
-                new Alert(Alert.AlertType.ERROR, "Saisissez un montant positif.").showAndWait();
+                new Alert(Alert.AlertType.ERROR, t("Saisissez un montant positif.", "Enter a positive amount.")).showAndWait();
             } catch (SoldeInsuffisantException e) {
                 new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
             }
@@ -198,6 +258,26 @@ public class AgoraApp extends Application {
         double largeur = carte.getWidth(), hauteur = carte.getHeight();
         double echelle = Math.max(0, Math.min((largeur - 200) / Math.max(maxX - minX, 0.1),
                 (hauteur - 100) / Math.max(maxY - minY, 0.1)));
+        var resultats = session.getGestionnaire().getHistResultats();
+        if (!resultats.isEmpty()) {
+            for (Transaction tr : resultats.getLast().getTransactions()) {
+                if (tr.getStatut() != StatutTransaction.EXECUTEE) {
+                    continue;
+                }
+                Position a = tr.getVendeur().getPosition(), b = tr.getAcheteur().getPosition();
+                double x1 = largeur / 2 + (a.getX() - (minX + maxX) / 2) * echelle;
+                double y1 = hauteur / 2 - (a.getY() - (minY + maxY) / 2) * echelle;
+                double x2 = largeur / 2 + (b.getX() - (minX + maxX) / 2) * echelle;
+                double y2 = hauteur / 2 - (b.getY() - (minY + maxY) / 2) * echelle;
+                double angle = Math.atan2(y2 - y1, x2 - x1);
+                double px = x2 - 9 * Math.cos(angle), py = y2 - 9 * Math.sin(angle);
+                Polygon pointe = new Polygon(px, py,
+                        px - 12 * Math.cos(angle - 0.4), py - 12 * Math.sin(angle - 0.4),
+                        px - 12 * Math.cos(angle + 0.4), py - 12 * Math.sin(angle + 0.4));
+                carte.getChildren().addAll(new Line(x1, y1, x2, y2), pointe,
+                        new Text((x1 + x2) / 2 + 4, (y1 + y2) / 2 - 4, "%.2f kWh".formatted(tr.getQuantite())));
+            }
+        }
         points.forEach((cle, p) -> {
             double x = largeur / 2 + (p.getX() - (minX + maxX) / 2) * echelle;
             double y = hauteur / 2 - (p.getY() - (minY + maxY) / 2) * echelle;
@@ -209,7 +289,35 @@ public class AgoraApp extends Application {
             texte.setY(y + 22);
             carte.getChildren().addAll(new Circle(x, y, 7, javafx.scene.paint.Color.SEAGREEN), texte);
         });
-        carte.getChildren().add(new Text(10, 20, "Nord en haut, positions en km"));
+        carte.getChildren().add(new Text(10, 20, t("Nord en haut, positions en km", "North up, positions in km")));
+    }
+
+    private final TabPane graphiques = new TabPane();
+
+    private void basculerPanne() {
+        Map<String, Equipement> choix = new LinkedHashMap<>();
+        for (MembreCommunaute m : session.getGestionnaire().getMembres()) {
+            for (Equipement e : m.getEquipements()) {
+                choix.put(session.getNom(m) + " : " + e.getNom() + " (#" + (choix.size() + 1) + ")"
+                        + (e.estEnPanne() ? t(" [EN PANNE]", " [BROKEN]") : ""), e);
+            }
+        }
+        if (choix.isEmpty()) {
+            return;
+        }
+        ChoiceDialog<String> fenetre = new ChoiceDialog<>(choix.keySet().iterator().next(), choix.keySet());
+        fenetre.setHeaderText(t("Équipement à mettre en panne ou à réparer", "Equipment to break or repair"));
+        fenetre.showAndWait().ifPresent(nom -> {
+            Equipement e = choix.get(nom);
+            e.setEnPanne(!e.estEnPanne());
+            if (e.estEnPanne()) {
+                e.getZone().signalerAlerte(TypeAlerte.PANNE_EQUIPEMENT, 0,
+                        session.getGestionnaire().getInstantCourant());
+            }
+            journal.appendText(e.getNom() + (e.estEnPanne() ? t(" : en panne\n", ": broken\n")
+                    : t(" : réparé\n", ": repaired\n")));
+            rafraichir();
+        });
     }
 
     private static <T> void colonne(TableView<T> table, String titre, Function<T, String> valeur) {
@@ -276,20 +384,24 @@ public class AgoraApp extends Application {
 
     private void rafraichir() {
         var gestionnaire = session.getGestionnaire();
-        instant.setText("Instant simulé : " + gestionnaire.getInstantCourant().toString().replace('T', ' '));
+        instant.setText(t("Instant simulé : ", "Simulated time: ") + gestionnaire.getInstantCourant().toString().replace('T', ' '));
         membres.getItems().setAll(gestionnaire.getMembres());
         membres.refresh();
         batteries.getItems().setAll(gestionnaire.getBatteriesCommunautaires());
         batteries.refresh();
         dessinerCarte();
+        carnet.getItems().setAll(gestionnaire.getEtapeMarche().getDernierCarnet());
+        int choisi = Math.max(0, graphiques.getSelectionModel().getSelectedIndex());
+        graphiques.getTabs().setAll(Graphiques.onglets(gestionnaire, anglais));
+        graphiques.getSelectionModel().select(choisi);
         transactions.getItems().clear();
         alertes.getItems().clear();
         for (var resultat : gestionnaire.getHistResultats()) {
             transactions.getItems().addAll(resultat.getTransactions());
-            for (AlerteReseau a : resultat.getAlertes()) {
-                alertes.getItems().add(a.getHorodatage() + " : " + a.getType()
-                        + " (" + "%.2f".formatted(a.getFluxConcerne()) + " kWh)");
-            }
+        }
+        for (AlerteReseau a : gestionnaire.getZoneReseau().getAlertes()) {
+            alertes.getItems().add(a.getHorodatage() + " : " + a.getType()
+                    + " (" + "%.2f".formatted(a.getFluxConcerne()) + " kWh)");
         }
     }
 

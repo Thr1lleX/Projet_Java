@@ -31,6 +31,10 @@ public final class EtapeMarche {
 
     /** Marché sur lequel les offres sont déposées. */
     private final MarcheEnergie marche;
+    private List<Offre> dernierCarnet = List.of();
+
+    /** Copie des offres du dernier cycle, avant appariement. */
+    public List<Offre> getDernierCarnet() { return dernierCarnet; }
     /** Règle qui fixe le prix limite de chaque offre. */
     private final PolitiquePrixLimite politiquePrixLimite;
 
@@ -122,6 +126,10 @@ public final class EtapeMarche {
             }
         }
 
+        dernierCarnet = java.util.stream.Stream
+                .concat(marche.getOffresVente().stream(), marche.getDemandesAchat().stream())
+                .map(o -> copier(o))
+                .toList();
         List<Transaction> transactions = marche.matcher(zone, bilan.getInstant());
         List<AlerteReseau> alertesCycle = new ArrayList<>(
                 zone.getAlertes().subList(nombreAlertesAvant, zone.getAlertes().size()));
@@ -157,6 +165,14 @@ public final class EtapeMarche {
     }
 
     /** Récupère les offres manuelles du membre et les lui enlève, car elles ne durent qu'une heure. */
+    private static Offre copier(Offre o) {
+        try {
+            return new Offre(o.getMembreEmetteur(), o.getType(), o.getQuantite(), o.getPrixLimite());
+        } catch (OffreInvalideException e) {
+            throw new IllegalStateException("Offre du carnet invalide", e);
+        }
+    }
+
     private List<Offre> retirerOffresManuelles(MembreCommunaute membre) {
         List<Offre> offres = membre.getOffresActives();
         for (Offre offre : offres) {
