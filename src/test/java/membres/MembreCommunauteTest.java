@@ -26,6 +26,7 @@ import static commun.JeuDeTest.DELTA;
 import static commun.JeuDeTest.MIDI;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -235,7 +236,7 @@ class MembreCommunauteTest {
         MembreCommunaute jumeau = new MembreDeTest(ORIGINE, membre.getContrat(), 100, -20);
         assertTrue(membre.equals(membre));
         assertNotEquals(membre, jumeau);
-        assertNotEquals(membre, "un texte");
+        assertFalse(membre.equals((Object) "un texte"));
         assertEquals(membre.getId().hashCode(), membre.hashCode());
     }
 }
