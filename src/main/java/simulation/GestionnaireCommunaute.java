@@ -57,6 +57,12 @@ public class GestionnaireCommunaute {
     private final PasDeTemps pas;
     /** Début de la prochaine heure à simuler. */
     private LocalDateTime instantCourant;
+    private final List<Map<Batterie, Double>> histCharges = new ArrayList<>();
+
+    /** Charge (kWh) de chaque batterie à la fin de chaque heure simulée. */
+    public List<Map<Batterie, Double>> getHistCharges() {
+        return Collections.unmodifiableList(histCharges);
+    }
 
     /** Bilans énergétiques, un par heure simulée. */
     private final List<BilanHoraire> histBilans = new ArrayList<>();
@@ -240,8 +246,8 @@ public class GestionnaireCommunaute {
                 boolean suggestionMeilleurMembre = meilleurMembre == null
                         || energieLivrable > meilleureEnergieLivrable + ZoneReseau.TOLERANCE_KWH
                         || (Math.abs(energieLivrable - meilleureEnergieLivrable)
-                                <= ZoneReseau.TOLERANCE_KWH
-                                && distance < meilleureDistance);
+                        <= ZoneReseau.TOLERANCE_KWH
+                        && distance < meilleureDistance);
                 if (suggestionMeilleurMembre) {
                     meilleurMembre = type == TypeSuggestion.EXCEDENT ? acheteur : vendeur;
                     meilleureEnergieLivrable = energieLivrable;
@@ -408,7 +414,7 @@ public class GestionnaireCommunaute {
                 LocalDateTime meilleurCreneau = null;
 
                 for (LocalDateTime creneau = instantCourant.plusHours(1); !creneau.isAfter(limite);
-                        creneau = creneau.plusHours(1)) {
+                     creneau = creneau.plusHours(1)) {
                     double prix = membre.getContrat().calculerFacture(1.0, creneau);
                     if (prix < meilleurPrix) {
                         meilleurPrix = prix;
@@ -476,6 +482,11 @@ public class GestionnaireCommunaute {
         // Enregistrement des historiques.
         histBilans.add(bilan);
         histResultats.add(resultat);
+        Map<Batterie, Double> charges = new LinkedHashMap<>();
+        batteriesCommunautaires.forEach(b -> charges.put(b, b.getEtatCharge()));
+        membres.forEach(m -> m.getEquipementsParType(Batterie.class)
+                .forEach(b -> charges.put(b, b.getEtatCharge())));
+        histCharges.add(charges);
 
         // Avancement de l'horloge en dernier.
         instantCourant = instantCourant.plusHours(1);

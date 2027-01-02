@@ -30,6 +30,9 @@ public abstract class Equipement {
     }
 
     /** {@return l'identifiant de l'équipement} */
+    private boolean enPanne;
+    public boolean estEnPanne() { return enPanne; }
+    public void setEnPanne(boolean enPanne) { this.enPanne = enPanne; }
     public UUID getId() { return id; }
 
     /** {@return le nom de l'équipement} */

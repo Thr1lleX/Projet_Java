@@ -152,7 +152,7 @@ public abstract class MembreCommunaute implements Negociable {
     public <T> List<T> getEquipementsParType(Class<T> type) {
         List<T> resultat = new ArrayList<>();
         for (Equipement e : equipements) {
-            if (type.isInstance(e)) resultat.add(type.cast(e));
+            if (!e.estEnPanne() && type.isInstance(e)) resultat.add(type.cast(e));
         }
         return resultat;
     }
