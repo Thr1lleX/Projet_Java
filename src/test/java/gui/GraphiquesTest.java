@@ -7,6 +7,9 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import simulation.BilanHoraire;
+import simulation.BilanMembre;
+import simulation.IndicateursPerformance;
 import simulation.ScenarioDemonstration;
 
 import java.util.concurrent.FutureTask;
@@ -21,7 +24,7 @@ class GraphiquesTest {
 
     @BeforeAll
     static void demarreJavaFx() {
-        Platform.startup(() -> { });
+        JavaFxDeTest.demarrer();
     }
 
     @Test
@@ -78,6 +81,19 @@ class GraphiquesTest {
         assertEquals("%", autoconsommation.getYAxis().getLabel());
         assertEquals("Self-consumption", autoconsommation.getData().getFirst().getName());
         assertEquals(24, autoconsommation.getData().getFirst().getData().size());
+        // La courbe doit donner le même résultat que l'indicateur affiché par la console.
+        List<BilanHoraire> bilans = scenario.getGestionnaire().getHistBilans();
+        double consommationTotale = 0;
+        double consommationCouverte = 0;
+        for (int h = 0; h < bilans.size(); h++) {
+            double consommation = bilans.get(h).getBilansParMembre().values().stream()
+                    .mapToDouble(BilanMembre::consommation).sum();
+            double taux = autoconsommation.getData().getFirst().getData().get(h).getYValue().doubleValue() / 100;
+            consommationTotale += consommation;
+            consommationCouverte += taux * consommation;
+        }
+        assertEquals(new IndicateursPerformance(scenario.getGestionnaire()).getTauxAutoconsommationCollective(),
+                consommationCouverte / consommationTotale, 1e-9);
 
         LineChart<Number, Number> batteries = chart(onglets.get(2));
         assertEquals("kWh", batteries.getYAxis().getLabel());

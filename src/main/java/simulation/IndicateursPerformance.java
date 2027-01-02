@@ -7,6 +7,7 @@ import membres.MembreCommunaute;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 /**
  * Calcule les indicateurs économiques et énergétiques d'une simulation terminée ou en cours.
@@ -50,9 +51,7 @@ public final class IndicateursPerformance {
             deficitNonCouvertTotal += resultat.getDeficitsNonCouverts().values().stream()
                     .mapToDouble(Double::doubleValue).sum();
         }
-        tauxAutoconsommationCollective = consommationTotale == 0.0 ? 0.0
-                : Math.max(0.0, Math.min(1.0,
-                        (consommationTotale - deficitNonCouvertTotal) / consommationTotale));
+        tauxAutoconsommationCollective = partCouverte(consommationTotale, deficitNonCouvertTotal);
 
         Map<MembreCommunaute, Double> economies = new LinkedHashMap<>();
         for (MembreCommunaute membre : gestionnaire.getMembres()) {
@@ -81,6 +80,30 @@ public final class IndicateursPerformance {
         }
         economiesParMembre = Collections.unmodifiableMap(economies);
         economiesCommunaute = economies.values().stream().mapToDouble(Double::doubleValue).sum();
+    }
+
+    /**
+     * Calcule le même taux que {@link #getTauxAutoconsommationCollective()}, pour une seule heure.
+     *
+     * @param bilan    bilan énergétique de l'heure
+     * @param resultat résultat du marché de la même heure
+     * @return la part de la consommation couverte, dans [0, 1], ou rien si personne n'a consommé
+     */
+    public static OptionalDouble tauxAutoconsommation(BilanHoraire bilan, ResultatMarcheHoraire resultat) {
+        double consommation = bilan.getBilansParMembre().values().stream()
+                .mapToDouble(BilanMembre::consommation).sum();
+        if (consommation == 0.0) {
+            return OptionalDouble.empty();
+        }
+        double deficit = resultat.getDeficitsNonCouverts().values().stream()
+                .mapToDouble(Double::doubleValue).sum();
+        return OptionalDouble.of(partCouverte(consommation, deficit));
+    }
+
+    /** Part de la consommation qui n'est pas restée en déficit, 0 s'il n'y a pas de consommation. */
+    private static double partCouverte(double consommation, double deficit) {
+        return consommation == 0.0 ? 0.0
+                : Math.max(0.0, Math.min(1.0, (consommation - deficit) / consommation));
     }
 
     /** {@return la part de la consommation servie par la communauté, dans [0, 1]} */

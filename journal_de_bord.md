@@ -4,7 +4,7 @@
 > Il sert à deux choses : nourrir le rapport (réflexions, choix, rebondissements) et transférer le contexte à une nouvelle discussion avec une IA.
 > **Qui a décidé quoi** : les décisions, erreurs et contributions des parties A, B et C du Sprint 1 sont attribuées à **Rail-âne**. Si le journal est partagé puis complété à plusieurs, chaque membre ajoute ses propres décisions sous son nom, pour que le rapport et la soutenance reflètent qui a fait quoi.
 >
-> Dernière mise à jour : 30/12/2026, après l’intégration de la partie marché, des indicateurs, des suggestions et des tests du Sprint 2. Pour le rapport, commencer par la section 8, « Ce qui est nouveau depuis le 27/12 ».
+> Dernière mise à jour : 02/01/2027, après l'interface graphique et les extensions. Pour le rapport, commencer par la section 8, « Ce qui est nouveau depuis le 27/12 ».
 
 ## Sommaire
 1. [Transfert de contexte](#1-transfert-de-contexte)
@@ -86,16 +86,19 @@
 - **Sprint 2, indicateurs et intégration**, par Mat-rgb66 : `IndicateursPerformance` (autoconsommation collective, économies des acheteurs, revenus des vendeurs), `GestionnaireCommunaute.suggererMembre(TypeSuggestion)` (choix selon l’énergie disponible et la distance), tests unitaires et tests d’intégration du parcours gestionnaire → marché → bilans et indicateurs.
 - **Sprint 2, socle de la console** : paquet `console` avec `Saisie` (lectures redemandées tant qu'elles sont invalides), `Session` (simulation en cours, noms des membres), `ActionMenu` (une classe par action) et `MenuPrincipal`. 23 tests. Pour ajouter une fonction : écrire une classe `ActionMenu` et l'inscrire dans `MenuPrincipal.actionsParDefaut()`.
 - **Sprint 2, IHM**: réutilisation des fonctions de la console pour créer une véritable interface graphique.
+- **Sprint 3, IHM**, par erte : deux langues, carnet d'ordres, flux sur la carte, panne et réparation d'un équipement, graphiques (prix, autoconsommation, batteries).
+- **Sprint 3, extensions**, par RaphPrt : `OptimiseurEchange` avec trois règles (`AppariementParPrix`, `AppariementParPertes`, `AppariementParEquite`), `PrevisionEnergie` sur 24 h, paquet `sauvegarde` (sérialisation dans `sauvegardes/`, ignoré par git).
+- **Sprint 3, corrections du 02/01** : la courbe d'autoconsommation utilise le même calcul que l'indicateur (`IndicateursPerformance.tauxAutoconsommation`) ; toute l'interface est traduite. Pour traduire une nouvelle phrase, ajouter une ligne `français => anglais` dans `src/main/resources/gui/anglais.txt` ; `TraductionTest` échoue si le libellé d'une action n'y est pas.
 - **Javadoc de tout le projet**, et suppression de `BornedeRecharge` (section 3.15).
 
 ### 1.6 Ce qui reste à faire
-*État au 30/12.*
+*État au 02/01.*
 
 **Sprint 2, à finir**
 - **Terminés** : indicateurs de performance, suggestion de membre et tests d’intégration du marché avec les bilans produits par le gestionnaire (Mat-rgb66).
 - **Corrigés le 30/12** (Mat-rgb66, PR #12) : le résidu du vendeur tient compte de l'énergie injectée, pertes comprises (`Transaction.getQuantiteInjectee()`) ; le déficit d'un membre au contrat invalide est enregistré, donc il ne compte plus comme de l'autoconsommation. Tests de non-régression à écrire.
-- `suggererMembre(EXCEDENT)` peut proposer un membre au contrat expiré, qui ne peut pas échanger : à exclure.
-- Aucune alerte `CONTRAT_EN_DEFAUT` pendant la simulation : `EtapeMarche` écarte le membre avant l'appariement, seul endroit où l'alerte est émise.
+- **Corrigé** : `suggererMembre(EXCEDENT)` ne propose plus un membre au contrat expiré.
+- **Corrigé** : un contrat expiré déclenche l'alerte `CONTRAT_EN_DEFAUT` dès le dépôt des offres (`EtapeMarche`).
 - Regrouper `DUREE_REFERENCE_H`, dupliquée dans `SourceProduction`, `Stockage` et `SourceConsommation` (DRY).
 - `ContratExpireException` n'est plus utilisée (remplacée par `ContratInvalideException`) : à supprimer si l'équipe est d'accord.
 
@@ -146,7 +149,7 @@
 | Historique des transactions et des alertes au niveau de la communauté | ✅ `getHistResultats()` : transactions, alertes et résidus de chaque heure |
 | Suggestion du membre le plus adapté pour absorber un excédent ou combler un déficit (disponibilité et distance) | ✅ `suggererMembre` tient compte des résidus disponibles et de la distance |
 | Interface console : créer membres et équipements, lancer des pas, passer des offres, consulter soldes et historiques | 🟡 Socle fait (menu, saisie, session) ; les actions restent à écrire |
-| Interface JavaFX en temps réel, en au moins 2 langues | ❌ |
+| Interface JavaFX en temps réel, en au moins 2 langues | ✅ Français et anglais |
 | Javadoc complète et couverture ≥ 90 % sur **tout** le projet | ✅ Javadoc de tout le projet ; au 30/12, 97,35 % des lignes et 95,94 % des branches |
 | Analyse SonarQube ou Codacy | ❌ |
 
@@ -172,7 +175,7 @@
   - chauffe-eau : pertes de Newton, soutirage, réchauffe plafonnée.
 - **Une simulation plus fine** : batterie communautaire répartie au prorata, V2G piloté selon les besoins du membre, météo journalière, choix de l'heure la moins chère, bilan énergétique contrôlé à chaque heure.
 - **Une couverture de 100 % des branches** sur les 13 classes d'équipements traitées.
-- **Aucun bonus** n'est commencé : optimiseur d'échange, prévisions, sérialisation, graphiques, simulation d'incident. La simulation d'incident rejoindrait l'alerte « panne d'équipement ».
+- **Les cinq bonus du sujet** : optimiseur d'échange, prévisions, sauvegarde, graphiques, simulation d'une panne. Limites : la panne se déclenche à la main, seulement depuis l'interface graphique, et pas sur la batterie du quartier.
 
 ### 1.9 Organisation du rapport (décidée le 27/12)
 - **Les sections imposées** : page de garde avec l'équipe, cahier des charges, nouvelles fonctionnalités ajoutées au cahier des charges de base, architecture logicielle (diagramme de composants et diagramme de classes), garanties de qualité (tests, couverture, éventuels algorithmes d'optimisation), méthode de travail (planning, répartition des responsabilités), journal des prompts, section de métacognition (1 à 2 pages, **collective**).
@@ -732,6 +735,7 @@
 13. **30/12** · Mat-rgb66 · Codex · Terminer les points 6 à 8 du Sprint 2 : `suggererMembre`, tests JUnit et intégration finale selon la checklist · Indicateurs et suggestion vérifiés ; règle de capacité partielle appliquée et test `EtapeMarcheTest` corrigé ; tests unitaires et deux tests d’intégration ajoutés · Avec Java 27, les 317 tests passent ; JaCoCo rapporte 97,35 % des lignes et 95,94 % des branches. Travail destiné à la branche `mateo-simulation-sprint2`.
 14. **30/12** · Rail-âne · Claude Code · Répartition de la console à deux, puis socle commun · Découpage, signatures, Javadoc, `ActionMenu`, `ActionChargerScenario`, `Main` et 23 tests écrits par l'IA ; les 11 méthodes de `Saisie`, `Session` et `MenuPrincipal` codées par Rail-âne à partir d'indications, puis relues par l'IA (aucune erreur de logique ; messages et Javadoc retouchés).
 15. **02/01** · Mat-rgb66 · Codex · Ajouter des tests unitaires pour l’interface et dépasser 90 % de couverture · Inspection de `AgoraApp` et `Graphiques`, puis ajout de `GraphiquesTest` : rendu des graphiques vides et après une journée simulée, libellés français/anglais, démarrage de la fenêtre JavaFX et vérification de son état initial · `mvnw.cmd verify` réussit : 375 tests, aucune erreur ; JaCoCo rapporte 91,8 % de couverture des lignes.
+16. **02/01** · Rail-âne · Claude Code · « Corriger ces points dans le code » (courbe d'autoconsommation, traduction, Javadoc décalée, test de panne, `.gitignore`) · Corrections, table de traduction et tests (`PanneEquipementTest`, `AgoraAppTest`, `TraductionTest`) écrits par l'IA · 412 tests réussis ; JaCoCo : 95,0 % des lignes, 91,7 % des branches · **À relire par Rail-âne, erte et RaphPrt.**
 
 ---
 

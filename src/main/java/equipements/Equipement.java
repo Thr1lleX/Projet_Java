@@ -15,6 +15,8 @@ public abstract class Equipement implements Serializable {
     private String nom;
     /** Zone réseau de rattachement. */
     private final ZoneReseau zone;
+    /** Vrai tant que l'équipement est en panne. */
+    private boolean enPanne;
 
     /**
      * Crée un équipement rattaché à une zone.
@@ -31,10 +33,18 @@ public abstract class Equipement implements Serializable {
     }
 
     /** {@return l'identifiant de l'équipement} */
-    private boolean enPanne;
-    public boolean estEnPanne() { return enPanne; }
-    public void setEnPanne(boolean enPanne) { this.enPanne = enPanne; }
     public UUID getId() { return id; }
+
+    /** {@return {@code true} si l'équipement est en panne} */
+    public boolean estEnPanne() { return enPanne; }
+
+    /**
+     * Met l'équipement en panne ou le répare. Un équipement en panne reste chez son membre, mais la
+     * simulation l'ignore : il ne produit, ne consomme et ne stocke plus rien.
+     *
+     * @param enPanne {@code true} pour une panne, {@code false} pour une réparation
+     */
+    public void setEnPanne(boolean enPanne) { this.enPanne = enPanne; }
 
     /** {@return le nom de l'équipement} */
     public String getNom() { return nom; }

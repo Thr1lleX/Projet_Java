@@ -32,16 +32,10 @@ public final class EtapeMarche implements Serializable {
 
     /** Marché sur lequel les offres sont déposées. */
     private final MarcheEnergie marche;
-
-    /** {@return le marché, par exemple pour changer sa règle d'appariement} */
-    public MarcheEnergie getMarche() { return marche; }
-
-    private List<Offre> dernierCarnet = List.of();
-
-    /** Copie des offres du dernier cycle, avant appariement. */
-    public List<Offre> getDernierCarnet() { return dernierCarnet; }
     /** Règle qui fixe le prix limite de chaque offre. */
     private final PolitiquePrixLimite politiquePrixLimite;
+    /** Copie des offres de la dernière heure, prise avant l'appariement. */
+    private List<Offre> dernierCarnet = List.of();
 
     /**
      * Crée une étape de marché dont le prix limite est le prix contractuel d'un kWh.
@@ -66,6 +60,17 @@ public final class EtapeMarche implements Serializable {
         this.marche = marche;
         this.politiquePrixLimite = politiquePrixLimite;
     }
+
+    /** {@return le marché, par exemple pour changer sa règle d'appariement} */
+    public MarcheEnergie getMarche() { return marche; }
+
+    /**
+     * Donne le carnet tel qu'il était avant les échanges de la dernière heure. Le vrai carnet est
+     * vidé à la fin de chaque heure, il n'y aurait donc plus rien à afficher.
+     *
+     * @return les ventes puis les achats, liste vide si aucune heure n'a été simulée
+     */
+    public List<Offre> getDernierCarnet() { return dernierCarnet; }
 
     /**
      * Crée une offre de vente pour chaque excédent, une demande pour chaque déficit,
@@ -169,7 +174,7 @@ public final class EtapeMarche implements Serializable {
                 excedents, deficits, contratsExpires, offresRefusees);
     }
 
-    /** Récupère les offres manuelles du membre et les lui enlève, car elles ne durent qu'une heure. */
+    /** Copie une offre, car l'appariement réduit la quantité de l'originale. */
     private static Offre copier(Offre o) {
         try {
             return new Offre(o.getMembreEmetteur(), o.getType(), o.getQuantite(), o.getPrixLimite());
@@ -178,6 +183,7 @@ public final class EtapeMarche implements Serializable {
         }
     }
 
+    /** Récupère les offres manuelles du membre et les lui enlève, car elles ne durent qu'une heure. */
     private List<Offre> retirerOffresManuelles(MembreCommunaute membre) {
         List<Offre> offres = membre.getOffresActives();
         for (Offre offre : offres) {

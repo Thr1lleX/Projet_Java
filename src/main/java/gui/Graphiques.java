@@ -7,6 +7,7 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.Tab;
 import marche.StatutTransaction;
 import simulation.GestionnaireCommunaute;
+import simulation.IndicateursPerformance;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,13 +34,10 @@ final class Graphiques {
         XYChart.Series<Number, Number> auto = serie(anglais ? "Self-consumption" : "Autoconsommation");
         var bilans = g.getHistBilans();
         for (int h = 0; h < bilans.size(); h++) {
-            double production = 0, surPlace = 0;
-            for (var b : bilans.get(h).getBilansParMembre().values()) {
-                production += b.production();
-                surPlace += Math.min(b.production(), b.consommation());
-            }
-            if (production > 0) {
-                auto.getData().add(new XYChart.Data<>(h + 1, 100 * surPlace / production));
+            // Même calcul que l'indicateur de la console, pour que les deux ne se contredisent pas.
+            var taux = IndicateursPerformance.tauxAutoconsommation(bilans.get(h), resultats.get(h));
+            if (taux.isPresent()) {
+                auto.getData().add(new XYChart.Data<>(h + 1, 100 * taux.getAsDouble()));
             }
         }
 
